@@ -8,6 +8,7 @@ export {
   useReducer,
   useLayoutEffect,
   useContext,
+  lazy,
 } from "preact/compat"
 
 export { useRef } from "preact/hooks"

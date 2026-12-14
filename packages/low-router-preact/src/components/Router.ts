@@ -1,20 +1,16 @@
 import { LowRouter, Route, RouterOptions, RouteContext, HistoryAPI } from "@wbe/low-router"
 import { ComponentChildren } from "preact"
-import {
-  useRef,
-  createContext,
-  createElement,
-  useEffect,
-  useReducer,
-} from "../preact-deps"
+import { useRef, createContext, createElement, useEffect, useReducer } from "../preact-deps"
 
 import debug from "@wbe/debug"
 import { isServer } from "@wbe/utils"
-import { CacheAPI, useCache } from "../core/useCache"
+import { useCache } from "../core/useCache"
 import { safeMergeObjects } from "../helpers/safeMergeObjects"
 import { I18n } from "../services/I18n"
 import { InitialStaticProps } from "../core/getStaticPropsFromUrl"
-import { composeUrlByRouteName } from "../core/composeUrlByRouteName"
+import { preloadRouteComponent } from "../core/lazy"
+import { requestStaticProps } from "../core/requestStaticProps"
+import { matchRootContext } from "../core/matchRootContext"
 import { joinPaths } from "../helpers/joinPaths"
 
 // ------------------------------------------------------------------------------------------------- GLOBAL
@@ -114,6 +110,44 @@ function LowReactRouter(props: {
     }
   }
 
+  const _prevCtx = useRef<RouteContext>(null)
+
+  /**
+   * The root context matching a location, & its url
+   * Saves the props of the route before any merge (if not already saved)
+   */
+  const matchLocation = (location: {
+    pathname: string
+    search: string
+    hash: string
+  }): { context: RouteContext; url: string } | undefined =>
+    matchRootContext(props.router, joinPaths([location.pathname, location.search, location.hash]))
+
+  /**
+   * Merge the initial static props of an url in the route props, & cache them
+   */
+  const assignInitialStaticProps = (context: RouteContext, url: string): void => {
+    context.route.props = safeMergeObjects(context.route.props, ROUTERS.initialStaticProps?.[url])
+    useCache(ROUTERS.staticPropsCache, id).set(url, context.route.props)
+  }
+
+  /**
+   * CLIENT SIDE (first render)
+   * Resolve the first context synchronously as the server does, so the first render (hydration)
+   * matches the server markup. Only if its props don't need an async request.
+   * handleHistory will then skip this same route in the client side effect.
+   */
+  const getFirstContextSync = (): RouteContext => {
+    const match = matchLocation(window.location)
+    if (!match) return null
+    const { context, url } = match
+    if (ROUTERS.initialStaticProps?.[url]) assignInitialStaticProps(context, url)
+    // its props need an async request: resolved by the client side effect
+    else if (context.route.getStaticProps) return null
+    context.routeId = ROUTE_ID++
+    return (ROUTERS.currentContext = _prevCtx.current = context)
+  }
+
   /**
    * Global reducer to store current and previous context
    */
@@ -136,6 +170,10 @@ function LowReactRouter(props: {
       currentContext: null,
       counter: 0,
     },
+    (initialState) => {
+      const currentContext = !IS_SERVER && IS_ROOT_ROUTER ? getFirstContextSync() : null
+      return currentContext ? { ...initialState, currentContext, counter: 1 } : initialState
+    },
   )
 
   /**
@@ -148,7 +186,6 @@ function LowReactRouter(props: {
   /**
    * Handle history
    */
-  const _prevCtx = useRef<RouteContext>(null)
   const handleHistory = async ({ location }): Promise<void> => {
     // Update counters
     if (IS_ROOT_ROUTER) {
@@ -156,21 +193,13 @@ function LowReactRouter(props: {
       ROUTERS.isFirstRoute = ROUTERS.routeCounter === 1
     }
 
-    // Get matching context
-    const ctx = props.router.matchRoute(
-      joinPaths([location.pathname, location.search, location.hash]),
-    )
-
-    if (!ctx) {
+    // Get matching root context
+    const match = matchLocation(location)
+    if (!match) {
       log(id, "no context found, return.")
       return
     }
-
-    // Select parent context if exist recursively
-    let context: RouteContext = ctx
-    while (context.parent) {
-      context = context.parent
-    }
+    const { context, url } = match
     log(id, "context", context)
 
     // check if this is the same route 'relative pathname', and if true, return
@@ -180,28 +209,19 @@ function LowReactRouter(props: {
       return
     }
 
-    // get cache object from STORE
-    const cache = useCache(ROUTERS.staticPropsCache, id)
-
-    // the matcher will match even if the URL ends with a slash
-    let url = composeUrlByRouteName(context.route?.name, context.params)
-
-    // save props stored on the route object before mute it
-    // if it had been already saved, return it
-    context.route._props = context.route._props || context.route.props || {}
-
     // Request get static props
     // update props with saved route._props
     // cache the request
     const _requestAndCacheStaticProps = async (
       context: RouteContext,
-      cache: CacheAPI,
       url: string,
     ): Promise<void> => {
+      // the code of the route component loads in parallel
+      preloadRouteComponent(context)
       try {
-        const request = await context.route.getStaticProps(context, ROUTERS.i18n?.currentLocale)
+        // the request in flight if a prefetch started it, cached once resolved
+        const request = await requestStaticProps(context, url)
         context.route.props = safeMergeObjects(context.route._props, request)
-        cache.set(url, request)
       } catch (e) {
         console.error(id, "requestStaticProps failed", e)
       }
@@ -211,40 +231,16 @@ function LowReactRouter(props: {
     if (IS_SERVER) {
       if (ROUTERS.initialStaticProps) {
         // log(id, "[firstRoute | isServer] assign initialStaticProps to route.props & set cache")
-        context.route.props = safeMergeObjects(
-          context.route.props,
-          ROUTERS.initialStaticProps?.[url],
-        )
-        cache.set(url, context.route.props)
+        assignInitialStaticProps(context, url)
       }
     }
-    // CLIENT
-    else {
-      // CLIENT > FIRST ROUTE
-      if (ROUTERS.isFirstRoute) {
-        if (ROUTERS.initialStaticProps?.[url]) {
-          // log(id, "[firstRoute | isClient] assign initialStaticProps to route.props & set cache")
-          context.route.props = safeMergeObjects(
-            context.route.props,
-            ROUTERS.initialStaticProps?.[url],
-          )
-          cache.set(url, context.route.props)
-        } else if (context.route.getStaticProps) {
-          // log(id, "[firstRoute | isClient] request getStaticProps & set cache")
-          await _requestAndCacheStaticProps(context, cache, url)
-        }
-      }
-      // CLIENT > NOT FIRST ROUTE
-      else {
-        const cacheData = cache.get(url)
-        if (cacheData) {
-          // log(id, "[not firstRoute | isClient] assign existing cache to route.props")
-          context.route.props = safeMergeObjects(context.route.props, cacheData)
-        } else if (context.route.getStaticProps) {
-          // log(id, "[not firstRoute | isClient] request getStaticProps & set cache")
-          await _requestAndCacheStaticProps(context, cache, url)
-        }
-      }
+    // CLIENT > FIRST ROUTE, with the static props rendered by the server
+    else if (ROUTERS.isFirstRoute && ROUTERS.initialStaticProps?.[url]) {
+      assignInitialStaticProps(context, url)
+    }
+    // CLIENT > static props from the cache, the request started by a prefetch, or a new request
+    else if (context.route.getStaticProps) {
+      await _requestAndCacheStaticProps(context, url)
     }
 
     // add route id to context & dispatch to the router context
