@@ -18,6 +18,8 @@ export { composeUrlByRouteName } from "./core/composeUrlByRouteName"
 export { getStaticPropsFromUrl } from "./core/getStaticPropsFromUrl"
 export type { InitialStaticProps } from "./core/getStaticPropsFromUrl"
 export { setLocation } from "./core/setLocation"
+export { prefetch } from "./core/prefetch"
+export { lazy } from "./core/lazy"
 
 // import extended interfaces
 import "./low-router.d.ts"

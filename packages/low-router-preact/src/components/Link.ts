@@ -15,12 +15,15 @@ import { ROUTERS } from "./Router"
 import { addLocaleToUrl } from "../helpers/addLocaleToUrl"
 import { composeUrlByRouteName } from "../core/composeUrlByRouteName"
 import { isServer } from "@wbe/utils"
+import { prefetch } from "../core/prefetch"
 
 // exclude href because it collides with "to"
 type TAnchorWithoutHref = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">
 
 export interface ILinkProps extends PropsWithChildren<TAnchorWithoutHref> {
   to: string | { name: string; params?: RouteParams }
+  // prefetch the route code & static props on pointer enter & focus (default true)
+  prefetch?: boolean
   onClick?: () => void
   className?: string
   children
@@ -43,6 +46,10 @@ function Link(props: ILinkProps, ref: MutableRefObject<any>): ReactElement {
     history?.push(url)
   }
 
+  const prefetchUrl = (): void => {
+    if (props.prefetch !== false) prefetch(props.to)
+  }
+
   const isActive = useMemo(() => {
     const location = isServer() ? staticLocation : currentContext?.pathname
     return location === url || location === normalizePath(url)
@@ -53,12 +60,22 @@ function Link(props: ILinkProps, ref: MutableRefObject<any>): ReactElement {
     {
       ...props,
       to: undefined,
+      prefetch: undefined,
       className: joinPaths(["Link", props.className, isActive && "active"], " "),
       onClick: click,
+      // pointerenter is also dispatched on touch, before the click
+      onPointerEnter: (e: PointerEvent) => {
+        props.onPointerEnter?.(e as any)
+        prefetchUrl()
+      },
+      onFocus: (e: FocusEvent) => {
+        props.onFocus?.(e as any)
+        prefetchUrl()
+      },
       href: url,
       ref: ref,
     },
-    props.children
+    props.children,
   )
 }
 

@@ -1,0 +1,21 @@
+{
+  "name": "example-preact-ssr-prefetch",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.dev.ts",
+    "reset": "rm -rf dist node_modules"
+  },
+  "dependencies": {
+    "@wbe/interpol": "^0.32.2",
+    "@wbe/low-router": "latest",
+    "@wbe/low-router-preact": "latest",
+    "preact": "^10.29.8",
+    "preact-render-to-string": "^6.8.4"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "sass-embedded": "^1.109.0",
+    "vite": "^8.4.3"
+  }
+}

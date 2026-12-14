@@ -27,6 +27,7 @@ It supports out of the box, SSR routing, nested router instances, I18n and route
   - [useCreateRouter](#usecreaterouter)
 - [Utils](#utils)
   - [setLocation](#setlocation)
+  - [prefetch](#prefetch)
 - [Credits](#credits)
 
 ## Installation
@@ -361,6 +362,7 @@ This is a simple link component that allows to navigate to a route by clicking o
 #### props
 
 - **to**: `string | { name: string; params?: RouteParams }` - route name or path
+- **prefetch**: `boolean` - prefetch the route on pointer enter & focus, see [prefetch](#prefetch) (default `true`)
 - **onClick**: `() => void` - custom click handler
 - **className**: `string` - custom class name
 - **children**: `ReactElement` - link content
@@ -431,6 +433,28 @@ setLocation({ to: "blog", params: { id: "foo" } })
 #### params
 
 - **to**: `string | { name: string; params?: RouteParams }` - route name or path
+
+### prefetch
+
+Loads a location before the navigation: the code of its route component and its `getStaticProps`,
+cached by url. `Link` calls it on pointer enter (dispatched on touch too) & focus.
+A navigation started while the request is in flight reuses it, and the route component code always
+loads in parallel of the static props. It accepts the same `to` as `Link` & `setLocation`.
+
+```ts
+prefetch("/blog/foo")
+prefetch({ name: "blog", params: { id: "foo" } })
+```
+
+The route component code is loaded only if it is created with `lazy`, a `preact/compat` lazy
+exposing its loader as `preload`:
+
+```ts
+import { lazy } from "@wbe/low-router-preact"
+
+const Blog = lazy(() => import("./Blog"))
+const routes = [{ name: "blog", path: "/blog/:id", action: () => Blog }]
+```
 
 ## Credits
 
