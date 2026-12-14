@@ -1,5 +1,10 @@
+// @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest"
+import { h, render } from "preact"
 import { lazy } from "../src/core/lazy"
+
+// @wbe/debug reads localStorage, missing in jsdom without url
+vi.stubGlobal("localStorage", { getItem: () => null })
 
 describe("lazy", () => {
   it("should call the loader once", async () => {
@@ -16,5 +21,14 @@ describe("lazy", () => {
     await expect(Component.preload()).rejects.toThrow("chunk")
     await expect(Component.preload()).resolves.toBeDefined()
     expect(load).toHaveBeenCalledTimes(2)
+  })
+
+  it("should render a preloaded component without suspending", async () => {
+    const Component = lazy(() => Promise.resolve({ default: () => h("p", null, "page") }))
+    await Component.preload()
+    const root = document.createElement("div")
+    // no Suspense boundary: a suspension would render nothing
+    render(h(Component, null), root)
+    expect(root.innerHTML).toBe("<p>page</p>")
   })
 })
