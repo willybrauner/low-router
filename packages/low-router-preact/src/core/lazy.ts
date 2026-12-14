@@ -11,13 +11,22 @@ const log = debug("low-router-preact:lazy")
 export function lazy<T>(load: () => Promise<{ default: T }>): T & { preload: typeof load } {
   // one promise shared by preload & the render of the lazy component
   let promise: ReturnType<typeof load>
+  // the module, once loaded
+  let module: { default: T }
   // forgotten on failure, to load again on the next call
   const preload = () =>
-    (promise ??= load().catch((e) => {
-      promise = undefined
-      throw e
-    }))
-  return Object.assign(preactLazy(preload as any) as T, { preload })
+    (promise ??= load().then(
+      (m) => (module = m),
+      (e) => {
+        promise = undefined
+        throw e
+      },
+    ))
+  // a loaded module is given synchronously: preact lazy renders it without suspending
+  // (hydration, render after preload)
+  const loader = () =>
+    module ? { then: (resolve: (m: { default: T }) => void) => resolve(module) } : preload()
+  return Object.assign(preactLazy(loader as any) as T, { preload })
 }
 
 /**
