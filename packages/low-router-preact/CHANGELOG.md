@@ -1,5 +1,13 @@
 # @wbe/low-router-preact
 
+## 0.12.1
+
+### Patch Changes
+
+- 540e8a8: `lazy`: render a preloaded component without suspending
+
+  Once `preload()` has resolved, the component renders synchronously instead of suspending for a microtask. A lazy page hydrated after `preload()` keeps its server DOM, nested lazy components included (ex: a lazy page rendering a lazy content).
+
 ## 0.12.0
 
 ### Minor Changes
