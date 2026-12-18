@@ -47,4 +47,41 @@ describe("Router", () => {
     expect(pages[pages.length - 1].textContent.trim()).toBe("b")
     await act(() => render(null, root))
   })
+
+  it("should keep the props of each page of the same route while both are mounted", async () => {
+    const routes: Route[] = [
+      {
+        path: "/work/:slug",
+        name: "work",
+        action: () => (props) => createElement("p", null, `${props.title} ${props.badge ?? ""}`),
+        getStaticProps: async ({ params }) =>
+          params.slug === "a" ? { title: "a", badge: "badge-a" } : { title: "b" },
+      },
+    ]
+    window.history.replaceState(null, "", "/work/a")
+    const history = createBrowserHistory()
+    const root = document.createElement("div")
+    await act(() =>
+      render(
+        createElement(
+          Router,
+          { router: new LowRouter(routes), history },
+          createElement(Stack, null),
+        ),
+        root,
+      ),
+    )
+    await flush()
+    await act(() => history.push("/work/b"))
+    await flush()
+    // no ref forwarding in the page component: the default transition never runs,
+    // so both pages stay mounted, as during a transition
+    const pages = root.querySelectorAll("p")
+    expect(pages.length).toBe(2)
+    // the previous page keeps its own props, not the ones of the new page:
+    // contexts of a same route share the route object, props must live on the context
+    expect(pages[0].textContent.trim()).toBe("a badge-a")
+    expect(pages[1].textContent.trim()).toBe("b")
+    await act(() => render(null, root))
+  })
 })

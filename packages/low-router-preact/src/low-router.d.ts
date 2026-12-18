@@ -14,5 +14,8 @@ declare module "@wbe/low-router" {
   export interface RouteContext {
     routeId: number
     route: Route
+    // merged static props of this context: stored here, not on the shared route object,
+    // so contexts of a same route keep their own props while both are mounted
+    props?: RouteProps
   }
 }

@@ -200,7 +200,9 @@ export function Stack({ transitions, clampRoutesRender = true, as = "div", class
           params: context.params,
           query: context.query,
           hash: context.hash,
-          ...(context.route.props || {}),
+          // the context props hold this navigation's data; route.props is shared by
+          // every context of the same route and only keeps the route definition props
+          ...(context.props ?? context.route.props ?? {}),
         }),
       )
     }),
