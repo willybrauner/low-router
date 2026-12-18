@@ -124,11 +124,13 @@ function LowReactRouter(props: {
     matchRootContext(props.router, joinPaths([location.pathname, location.search, location.hash]))
 
   /**
-   * Merge the initial static props of an url in the route props, & cache them
+   * Merge the initial static props of an url in the context props, & cache them.
+   * Stored on the context, not on the shared route object: contexts of a same route
+   * would otherwise all read the last navigation's props.
    */
   const assignInitialStaticProps = (context: RouteContext, url: string): void => {
-    context.route.props = safeMergeObjects(context.route.props, ROUTERS.initialStaticProps?.[url])
-    useCache(ROUTERS.staticPropsCache, id).set(url, context.route.props)
+    context.props = safeMergeObjects(context.route.props, ROUTERS.initialStaticProps?.[url])
+    useCache(ROUTERS.staticPropsCache, id).set(url, context.props)
   }
 
   /**
@@ -210,7 +212,7 @@ function LowReactRouter(props: {
     }
 
     // Request get static props
-    // update props with saved route._props
+    // update the context props with saved route._props
     // cache the request
     const _requestAndCacheStaticProps = async (
       context: RouteContext,
@@ -221,7 +223,7 @@ function LowReactRouter(props: {
       try {
         // the request in flight if a prefetch started it, cached once resolved
         const request = await requestStaticProps(context, url)
-        context.route.props = safeMergeObjects(context.route._props, request)
+        context.props = safeMergeObjects(context.route._props, request)
       } catch (e) {
         console.error(id, "requestStaticProps failed", e)
       }
@@ -230,7 +232,7 @@ function LowReactRouter(props: {
     // SERVER (first route)
     if (IS_SERVER) {
       if (ROUTERS.initialStaticProps) {
-        // log(id, "[firstRoute | isServer] assign initialStaticProps to route.props & set cache")
+        // log(id, "[firstRoute | isServer] assign initialStaticProps to context.props & set cache")
         assignInitialStaticProps(context, url)
       }
     }
