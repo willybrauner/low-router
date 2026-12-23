@@ -56,10 +56,13 @@ export const createBrowserHistory: CreateBrowserHistory = () => {
       }
     },
     push: (pathname: string, eventType: HistoryEvents = "pushState") => {
-      h[eventType]({}, null, pathname)
+      // like a native link, don't add an entry for the current url
+      const isCurrentUrl = new URL(pathname, document.baseURI).href === loc.href
+      const method = isCurrentUrl ? "replaceState" : eventType
+      h[method]({}, null, pathname)
       notifyListeners({
-        location: { pathname, search: loc.search, hash: loc.hash },
-        action: eventType === "pushState" ? "PUSH" : "REPLACE",
+        location: { pathname: loc.pathname, search: loc.search, hash: loc.hash },
+        action: method === "pushState" ? "PUSH" : "REPLACE",
       })
     },
   }
