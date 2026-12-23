@@ -1,5 +1,13 @@
 # @wbe/low-router
 
+## 0.10.3
+
+### Patch Changes
+
+- 73aca5a: Build with tsdown instead of tsup, and bump all dependencies
+
+  tsup can't emit the type declarations with TypeScript 7. The public API doesn't change.
+
 ## 0.10.2
 
 ### Patch Changes
