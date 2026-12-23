@@ -129,6 +129,13 @@ router.createUrl({ name: "config" })
 // "/admin/config"
 ```
 
+Params are encoded in the URL, and decoded in `context.params` once the route is resolved: don't encode or decode them yourself.
+
+```js
+router.createUrl({ name: "user", params: { id: "a/b" } })
+// "/admin/user/a%2Fb"
+```
+
 ### dispose
 
 The `dispose` method is used to clean up the router instance.
@@ -172,8 +179,8 @@ import { createMatcher } from "@wbe/low-router"
 
 const matcher = createMatcher()
 const [isMatch, routeParams, queryParams, hash] = matcher(
-  "/user/1?lang=fr&cat=foo#section-2",
-  "/user/:id"
+  "/user/:id",
+  "/user/1?lang=fr&cat=foo#section-2"
 )
 // isMatch: true
 // routeParams: { id: "1" }

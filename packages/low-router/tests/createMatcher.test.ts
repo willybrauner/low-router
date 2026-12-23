@@ -85,4 +85,36 @@ describe("path to regex", () => {
     expect(matcher(path, "/base/fr/a-propos/bar/b")).toEqual([false, { lang: "fr" }, {}, null])
     expect(matcher(path, "/base/fr/a-propos")).toEqual([false, { lang: "fr" }, {}, null])
   })
+
+  it("should decode the params", () => {
+    const matcher = createMatcher()
+    expect(matcher("/tag/:t", "/tag/caf%C3%A9%20noir")[1]).toEqual({ t: "café noir" })
+    expect(matcher("/tag/:t", "/tag/café noir")[1]).toEqual({ t: "café noir" })
+    expect(matcher("/tag/:t", "/tag/a%2Fb")).toEqual([true, { t: "a/b" }, {}, null])
+    expect(matcher("/:path*", "/caf%C3%A9/noir")[1]).toEqual({ path: "café/noir" })
+  })
+
+  it("should decode the params once", () => {
+    const matcher = createMatcher()
+    expect(matcher("/tag/:t", "/tag/%2541")[1]).toEqual({ t: "%41" })
+  })
+
+  it("should keep the raw param if it is malformed", () => {
+    const matcher = createMatcher()
+    expect(matcher("/tag/:t", "/tag/100%")).toEqual([true, { t: "100%" }, {}, null])
+  })
+
+  it("should match a static path with accents, encoded or not", () => {
+    const matcher = createMatcher()
+    for (const pattern of ["/été/:id", "/%C3%A9t%C3%A9/:id"]) {
+      expect(matcher(pattern, "/été/1")).toEqual([true, { id: "1" }, {}, null])
+      expect(matcher(pattern, "/%C3%A9t%C3%A9/1")).toEqual([true, { id: "1" }, {}, null])
+    }
+  })
+
+  it("should decode the hash", () => {
+    const matcher = createMatcher()
+    expect(matcher("/foo", "/foo#caf%C3%A9")[3]).toBe("café")
+    expect(matcher("/foo", "/foo#100%")[3]).toBe("100%")
+  })
 })

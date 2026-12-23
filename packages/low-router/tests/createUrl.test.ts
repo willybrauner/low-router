@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+import { compile } from "path-to-regexp"
 import { LowRouter } from "../src"
 
 describe.concurrent("createUrl", () => {
@@ -98,5 +99,31 @@ describe.concurrent("createUrl", () => {
       "/en/test/f/123"
     )
     expect(router.createUrl({ name: "f", params: { lang: "en" } })).toBe("/en/test/f")
+  })
+
+  it("should only compile the path of the named route", () => {
+    const routes = [
+      { path: "/user/:id", name: "user", children: [{ path: "/edit", name: "edit" }] },
+      { path: "/about", name: "about" },
+    ]
+    // compile throws if a param is missing
+    const router = new LowRouter(routes, { compilePath: compile })
+    expect(router.createUrl({ name: "about" })).toBe("/about")
+    expect(router.createUrl({ name: "edit", params: { id: "1" } })).toBe("/user/1/edit")
+  })
+
+  it("should give back the same params once the url is resolved", () => {
+    const router = new LowRouter([
+      { path: "/user/:id", name: "user", children: [{ path: "/edit", name: "edit" }] },
+      { path: "/user/:id/:tab", name: "tab" },
+    ])
+    for (const id of ["a/b", "a?x=1#top", "café noir", "100%", "%41", ":tab"]) {
+      for (const name of ["user", "edit"]) {
+        const { context } = router.resolveSync({ name, params: { id } })
+        expect(context.route.name).toBe(name)
+        expect(context.params).toEqual({ id })
+        expect(context.query).toEqual({})
+      }
+    }
   })
 })

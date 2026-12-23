@@ -146,11 +146,11 @@ export class LowRouter {
   public createUrl({ name, params = {} }: { name: string; params?: RouteParams }): string {
     const next = (name, params, routes, curBase): string => {
       for (let route of routes) {
-        const compiledPath = normalizePath(this.compilePath(curBase + route.path)(params))
+        const path = curBase + route.path
         if (route.name === name) {
-          return compiledPath
+          return normalizePath(this.compilePath(path)(params))
         } else if (route.children?.length > 0) {
-          const match = next(name, params, route.children, compiledPath)
+          const match = next(name, params, route.children, path)
           if (match) return match
         }
       }
