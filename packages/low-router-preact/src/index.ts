@@ -22,4 +22,4 @@ export { prefetch } from "./core/prefetch"
 export { lazy } from "./core/lazy"
 
 // import extended interfaces
-import "./low-router.d.ts"
+export type {} from "./low-router.d.ts"
