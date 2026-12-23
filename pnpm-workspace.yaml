@@ -2,6 +2,9 @@ packages:
   - "packages/*"
   - "packages/**/examples/*"
 
+allowBuilds:
+  "@swc/core": true
+  esbuild: true
 overrides:
   "@wbe/low-router": "workspace:*"
   "@wbe/low-router-preact": "workspace:*"

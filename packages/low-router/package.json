@@ -26,16 +26,16 @@
   ],
   "scripts": {
     "clean": "rm -rf dist",
-    "build": "tsup",
-    "build:watch": "tsup --watch --sourcemap",
+    "build": "tsdown",
+    "build:watch": "tsdown --watch --sourcemap",
     "reset": "rm -rf dist node_modules package-lock.json pnpm-lock.yaml tsconfig.tsbuildinfo"
   },
   "devDependencies": {
-    "path-to-regexp": "^8.3.0",
-    "terser": "^5.46.1",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.0"
+    "path-to-regexp": "^9.0.1",
+    "terser": "^5.51.4",
+    "tsdown": "^0.23.11",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@wbe/debug": "^3.2.0"

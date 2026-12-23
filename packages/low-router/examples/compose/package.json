@@ -9,13 +9,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@wbe/interpol": "^0.31.4",
+    "@wbe/interpol": "^0.33.0",
     "@wbe/low-router": "latest"
   },
   "devDependencies": {
     "@wbe/debug": "^3.2.0",
-    "gsap": "^3.14.2",
-    "typescript": "^5.9.3",
-    "vite": "^8.0.1"
+    "gsap": "^3.15.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   }
 }

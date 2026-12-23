@@ -13,23 +13,23 @@
   },
   "dependencies": {
     "@wbe/debug": "^3.2.0",
-    "@wbe/interpol": "^0.31.4",
+    "@wbe/interpol": "^0.33.0",
     "@wbe/low-router": "latest",
     "@wbe/low-router-preact": "latest",
-    "fastify": "^5.8.2",
+    "fastify": "^5.12.10",
     "preact": "^11.3.0",
     "preact-render-to-string": "^6.8.4"
   },
   "devDependencies": {
-    "@fastify/middie": "^9.3.1",
+    "@fastify/middie": "^9.4.0",
     "@preact/preset-vite": "^2.10.6",
-    "@types/node": "^25.5.0",
-    "chalk": "^5.6.2",
+    "@types/node": "^26.6.12",
+    "chalk": "^6.0.1",
     "portfinder-sync": "^0.0.2",
-    "sass-embedded": "^1.98.0",
-    "tsx": "^4.21.0",
-    "typescript": "^5.9.3",
-    "vite": "^8.0.1",
-    "vite-plugin-checker": "^0.12.0"
+    "sass-embedded": "^2.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-checker": "^1.1.0"
   }
 }

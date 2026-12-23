@@ -7,7 +7,7 @@
     "reset": "rm -rf dist node_modules"
   },
   "dependencies": {
-    "@wbe/interpol": "^0.32.2",
+    "@wbe/interpol": "^0.33.0",
     "@wbe/low-router": "latest",
     "@wbe/low-router-preact": "latest",
     "preact": "^11.3.0",
@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
-    "sass-embedded": "^1.109.0",
-    "vite": "^8.4.3"
+    "sass-embedded": "^2.3.0",
+    "vite": "^8.4.5"
   }
 }
