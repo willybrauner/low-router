@@ -64,4 +64,18 @@ describe("Link", () => {
     expect(classes).toEqual(["Link active", "Link active", "Link"])
     await act(() => render(null, root))
   })
+
+  it("should stay active when the page gets a query or a hash", async () => {
+    window.history.replaceState(null, "", "/about?tab=a#team")
+    const root = document.createElement("div")
+    const router = new LowRouter([{ path: "/about", name: "about" }])
+    const links = ["/about", "/about?tab=a", "/about?tab=b", "/about#team", "/about#jobs", "/"]
+    const children = links.map((to) => createElement(Link, { to, children: to }))
+    await act(() =>
+      render(createElement(Router, { router, history: createBrowserHistory(), children }), root),
+    )
+    const active = [...root.querySelectorAll("a.active")].map((a) => a.textContent)
+    expect(active).toEqual(["/about", "/about?tab=a", "/about#team"])
+    await act(() => render(null, root))
+  })
 })

@@ -13,6 +13,7 @@ It supports out of the box, SSR routing, nested router instances, I18n and route
 
 - [Installation](#installation)
 - [Usage](#usage)
+- [Query and hash](#query-and-hash)
 - [Nested Routes](#nested-routes)
 - [i18n](#i18n)
   - [setup](#i18n-setup)
@@ -143,6 +144,18 @@ export default forwardRef(Home)
 ```
 
 With Preact 11, the Stack doesn't run the transition to a page that exposes no ref: the previous page stays mounted.
+
+## Query and hash
+
+A page receives `query` and `hash` as props, `useRouter().currentContext` has them too.
+When only the query or the hash changes, the page stays mounted and gets the new props, without transition.
+`getStaticProps` is called once by query.
+
+```tsx
+const Search = ({ query }) => (
+  <Link to={{ name: "search", query: { page: "2" } }}>{`page ${query.page}`}</Link>
+)
+```
 
 ## Nested routes
 

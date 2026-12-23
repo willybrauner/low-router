@@ -27,8 +27,18 @@ export interface ILinkProps extends PropsWithChildren<TAnchorWithoutHref> {
   children
 }
 
-// the location given by the browser is encoded, the url of a link may not be
-const encodeUrl = (url: string): string => url && new URL(`http://a${url}`).href
+// active if on the same path, and the same query & hash if the link has some
+// URL encodes both: the location given by the browser is encoded, the link may not be
+const isActiveUrl = (url: string, location: string): boolean => {
+  if (!url || !location) return false
+  const link = new URL(`http://a${url}`)
+  const current = new URL(`http://a${location}`)
+  return (
+    normalizePath(link.pathname) === normalizePath(current.pathname) &&
+    (!link.search || link.search === current.search) &&
+    (!link.hash || link.hash === current.hash)
+  )
+}
 
 function Link(props: ILinkProps, ref: MutableRefObject<any>): ReactElement {
   const { router, history, staticLocation, currentContext, i18n } = useRouter()
@@ -46,8 +56,7 @@ function Link(props: ILinkProps, ref: MutableRefObject<any>): ReactElement {
   }
 
   const isActive = useMemo(() => {
-    const location = encodeUrl(isServer() ? staticLocation : currentContext?.pathname)
-    return location === encodeUrl(url) || location === encodeUrl(normalizePath(url))
+    return isActiveUrl(url, isServer() ? staticLocation : currentContext?.pathname)
   }, [staticLocation, currentContext, url])
 
   return createElement(
