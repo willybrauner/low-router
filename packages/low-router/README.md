@@ -17,6 +17,7 @@
   - [resolve](#resolve)
   - [resolveSync](#resolvesync)
   - [createUrl](#createurl)
+  - [typed route names](#typed-route-names)
   - [dispose](#dispose)
 - [Handle history](#handle-history)
 - [Matcher](#matcher)
@@ -142,6 +143,31 @@ router.createUrl({ name: "user", params: { id: "a/b" } })
 router.createUrl({ name: "config", query: { tab: "users" }, hash: "top" })
 // "/admin/config?tab=users#top"
 ```
+
+### Typed route names
+
+By default, a route name is any `string`. Declare the names of your app once, and TypeScript refuses the others in `createUrl`, `resolve` and `resolveSync`:
+
+```ts
+import { Route, RouteNames } from "@wbe/low-router"
+
+export const routes = [
+  { path: "/", name: "home" },
+  { path: "/admin", name: "admin", children: [{ path: "/user/:id", name: "user" }] },
+] as const satisfies Route[]
+
+declare module "@wbe/low-router" {
+  interface Register {
+    routeName: RouteNames<typeof routes> // "home" | "admin" | "user"
+  }
+}
+```
+
+```ts
+router.createUrl({ name: "usr" }) // type error
+```
+
+`routeName` accepts an enum too: `routeName: EPages`.
 
 ### dispose
 

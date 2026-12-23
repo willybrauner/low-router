@@ -391,6 +391,8 @@ This is a simple link component that allows to navigate to a route by clicking o
 <Link to={{ name: "blog", params: { id: "foo" }, query: { tab: "bar" }, hash: "top" }}>{"foo"}</Link>
 ```
 
+TypeScript can check the route names in `Link`, `setLocation`, `prefetch` and `useCreateRouter`, see [typed route names](https://github.com/willybrauner/low-router/tree/main/packages/low-router#typed-route-names).
+
 #### props
 
 - **to**: `string | { name: string; params?: RouteParams; query?: QueryParams; hash?: string }` - route name or path

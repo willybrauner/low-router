@@ -1,5 +1,5 @@
 import { useMemo } from "../preact-deps"
-import { LowRouter, normalizePath } from "@wbe/low-router"
+import { LowRouter, normalizePath, RouteName } from "@wbe/low-router"
 import { joinPaths } from "../helpers/joinPaths"
 import { useRouter } from "./useRouter"
 
@@ -8,7 +8,13 @@ import { useRouter } from "./useRouter"
  * @param from Route name of the component where the router is created
  * @param id Unique id for the router instance
  */
-export const useCreateRouter = ({ from, id }: { from: string; id: number | string }): LowRouter => {
+export const useCreateRouter = ({
+  from,
+  id,
+}: {
+  from: RouteName
+  id: number | string
+}): LowRouter => {
   const { routes, base: parentBase, i18n } = useRouter()
 
   return useMemo<LowRouter>(() => {
