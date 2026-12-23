@@ -1,5 +1,12 @@
 import debug from "@wbe/debug"
-import { PathnameOrObject, Resolve, Route, RouteContext, RouteParams, RouterOptions } from "./types"
+import {
+  PathnameOrObject,
+  ResolveResult,
+  Route,
+  RouteContext,
+  RouteParams,
+  RouterOptions,
+} from "./types"
 import { createMatcher, Matcher } from "./utils/createMatcher"
 import { compilePath as defaultCompilePath, CompilePath } from "./utils/compilePath"
 import { normalizePath } from "./utils/normalizePath"
@@ -33,7 +40,7 @@ export class LowRouter {
    * Resolve
    * return a Promise witch return the action result
    */
-  public async resolve(pathnameOrObject: PathnameOrObject): Promise<Resolve> {
+  public async resolve(pathnameOrObject: PathnameOrObject): Promise<ResolveResult> {
     const obj = this.#resolver(pathnameOrObject)
     if (!obj.context) return obj
     if (typeof obj.context.route?.action === "function") {
@@ -47,7 +54,7 @@ export class LowRouter {
    * ResolveSync
    * return response synchronously
    */
-  public resolveSync(pathnameOrObject: PathnameOrObject): Resolve {
+  public resolveSync(pathnameOrObject: PathnameOrObject): ResolveResult {
     const obj = this.#resolver(pathnameOrObject)
     if (!obj.context) return obj
     if (typeof obj.context.route?.action === "function") {

@@ -23,6 +23,9 @@ export interface Resolve {
   context: RouteContext
 }
 
+// context is undefined if no route matches
+export type ResolveResult = Resolve | { response: undefined; context: undefined }
+
 export interface Route {
   path: string
   name?: string

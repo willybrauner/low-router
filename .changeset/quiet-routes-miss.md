@@ -1,5 +1,5 @@
 ---
-"@wbe/low-router": patch
+"@wbe/low-router": minor
 "@wbe/low-router-preact": patch
 ---
 
@@ -7,7 +7,9 @@ Fix what happens when `resolve` or `resolveSync` doesn't match any route. First 
 
 ## breaking change
 
-`onResolve` is no longer called when no route matches.
+- `onResolve` is no longer called when no route matches, only `onError` is
+- `resolve` no longer rejects when no route matches: check that `context` is defined instead
+- `resolve` and `resolveSync` return a `context` typed as possibly `undefined`
 
 **Before**
 
