@@ -19,6 +19,7 @@ export { getStaticPropsFromUrl } from "./core/getStaticPropsFromUrl"
 export type { InitialStaticProps } from "./core/getStaticPropsFromUrl"
 export { setLocation } from "./core/setLocation"
 export { prefetch } from "./core/prefetch"
+export { clearStaticPropsCache } from "./core/requestStaticProps"
 export { lazy } from "./core/lazy"
 
 // import extended interfaces
