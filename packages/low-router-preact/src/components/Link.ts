@@ -8,12 +8,10 @@ import {
   createElement,
 } from "../preact-deps"
 
-import { normalizePath, RouteParams } from "@wbe/low-router"
+import { normalizePath, PathnameOrObject } from "@wbe/low-router"
 import { useRouter } from "../hooks/useRouter"
 import { joinPaths } from "../helpers/joinPaths"
-import { ROUTERS } from "./Router"
-import { addLocaleToUrl } from "../helpers/addLocaleToUrl"
-import { composeUrlByRouteName } from "../core/composeUrlByRouteName"
+import { composeUrl } from "../core/composeUrl"
 import { isServer } from "@wbe/utils"
 import { prefetch } from "../core/prefetch"
 
@@ -21,24 +19,21 @@ import { prefetch } from "../core/prefetch"
 type TAnchorWithoutHref = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">
 
 export interface ILinkProps extends PropsWithChildren<TAnchorWithoutHref> {
-  to: string | { name: string; params?: RouteParams }
+  to: PathnameOrObject
   // prefetch the route code & static props on pointer enter & focus (default true)
   prefetch?: boolean
   onClick?: () => void
   className?: string
   children
 }
+
+// the location given by the browser is encoded, the url of a link may not be
+const encodeUrl = (url: string): string => url && new URL(`http://a${url}`).href
+
 function Link(props: ILinkProps, ref: MutableRefObject<any>): ReactElement {
   const { router, history, staticLocation, currentContext, i18n } = useRouter()
 
-  const url = useMemo(() => {
-    return typeof props.to === "string"
-      ? normalizePath(joinPaths([ROUTERS.base, addLocaleToUrl(props.to)]))
-      : composeUrlByRouteName(props.to.name, {
-          code: i18n?.currentLocale?.code,
-          ...props.to.params,
-        })
-  }, [props.to, router])
+  const url = useMemo(() => composeUrl(props.to, i18n), [props.to, router])
 
   const click = (e: Event) => {
     e.preventDefault()
@@ -51,8 +46,8 @@ function Link(props: ILinkProps, ref: MutableRefObject<any>): ReactElement {
   }
 
   const isActive = useMemo(() => {
-    const location = isServer() ? staticLocation : currentContext?.pathname
-    return location === url || location === normalizePath(url)
+    const location = encodeUrl(isServer() ? staticLocation : currentContext?.pathname)
+    return location === encodeUrl(url) || location === encodeUrl(normalizePath(url))
   }, [staticLocation, currentContext, url])
 
   return createElement(

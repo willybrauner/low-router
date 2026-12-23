@@ -375,11 +375,12 @@ This is a simple link component that allows to navigate to a route by clicking o
 ```tsx
 <Link to={{ name: "home" }}>{"home"}</Link>
 <Link to="/about">{"about"}</Link>
+<Link to={{ name: "blog", params: { id: "foo" }, query: { tab: "bar" }, hash: "top" }}>{"foo"}</Link>
 ```
 
 #### props
 
-- **to**: `string | { name: string; params?: RouteParams }` - route name or path
+- **to**: `string | { name: string; params?: RouteParams; query?: QueryParams; hash?: string }` - route name or path
 - **prefetch**: `boolean` - prefetch the route on pointer enter & focus, see [prefetch](#prefetch) (default `true`)
 - **onClick**: `() => void` - custom click handler
 - **className**: `string` - custom class name
@@ -445,12 +446,12 @@ This utility function allows to navigate to a route by giving a route name or pa
 It is useful when you need to navigate from a function or a custom event.
 
 ```ts
-setLocation({ to: "blog", params: { id: "foo" } })
+setLocation({ name: "blog", params: { id: "foo" }, query: { tab: "bar" }, hash: "top" })
 ```
 
 #### params
 
-- **to**: `string | { name: string; params?: RouteParams }` - route name or path
+- **to**: `string | { name: string; params?: RouteParams; query?: QueryParams; hash?: string }` - route name or path
 
 ### prefetch
 
