@@ -32,6 +32,8 @@ export async function getStaticPropsFromUrl(
   }
 
   const context = resolve.context
+  // no route matches the url
+  if (!context) return
   const initialStaticProps: InitialStaticProps = {}
   /**
    * Parse the route three from the end to the beginning

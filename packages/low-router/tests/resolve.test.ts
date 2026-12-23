@@ -65,12 +65,33 @@ describe.concurrent("resolve", () => {
         { path: "bar" },
       ]
       const router = new LowRouter(routes)
-      router.resolve("/bar").then(({ response, context }) => {
+      router.resolve("/nope").then(({ response, context }) => {
         expect(mock).not.toHaveBeenCalled()
         expect(response).toBe(undefined)
+        expect(context).toBe(undefined)
         resolve()
       })
     })
+  })
+
+  it("should call onError and skip onResolve if the route doesn't match", async () => {
+    const onError = vi.fn()
+    const onResolve = vi.fn()
+    const router = new LowRouter([{ path: "/foo" }], { onError, onResolve })
+    await router.resolve("/nope")
+    expect(onError).toHaveBeenCalledTimes(1)
+    expect(onError).toHaveBeenCalledWith({ pathname: "/nope", input: "/nope" })
+    expect(onResolve).not.toHaveBeenCalled()
+  })
+
+  it("should call onError if the route name doesn't exist", async () => {
+    const onError = vi.fn()
+    const router = new LowRouter([{ path: "/foo", name: "foo" }], { onError })
+    const input = { name: "nope", params: {} }
+    const { response, context } = await router.resolve(input)
+    expect(response).toBe(undefined)
+    expect(context).toBe(undefined)
+    expect(onError).toHaveBeenCalledWith({ pathname: undefined, input })
   })
 
   it("should exec onResolve handler option", () => {
