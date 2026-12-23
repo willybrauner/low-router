@@ -148,7 +148,7 @@ const router = new LowRouter(routes, options)
 const history = createBrowserHistory()
 
 const unlisten = history.listen(async ({ location, action }) => {
-  const response = await router.resolve(location.pathname)
+  const response = await router.resolve(location.pathname + location.search + location.hash)
   // Do something with the response...
 })
 
@@ -377,7 +377,8 @@ export interface HistoryAPI {
   // return a function to stop listening
   listen: (callback: ({ location, action }) => void) => () => void
 
-  // Push a new patname to the history
+  // Push a new pathname to the history
+  // Pushing the current url replaces the entry, the action is "REPLACE"
   push: (pathname: string) => void
 }
 ```
