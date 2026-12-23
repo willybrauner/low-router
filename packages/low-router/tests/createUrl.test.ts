@@ -126,4 +126,41 @@ describe.concurrent("createUrl", () => {
       }
     }
   })
+
+  it("should add the query and the hash", () => {
+    const router = new LowRouter([
+      { path: "/", name: "home" },
+      { path: "/search/:type", name: "search" },
+    ])
+    const params = { type: "all" }
+    expect(router.createUrl({ name: "home", query: { a: "1" } })).toBe("/?a=1")
+    expect(router.createUrl({ name: "search", params, query: { q: "foo", page: "2" } })).toBe(
+      "/search/all?q=foo&page=2",
+    )
+    expect(router.createUrl({ name: "search", params, hash: "top" })).toBe("/search/all#top")
+    expect(router.createUrl({ name: "search", params, hash: "#top" })).toBe("/search/all#top")
+    expect(router.createUrl({ name: "search", params, query: { q: "foo" }, hash: "top" })).toBe(
+      "/search/all?q=foo#top",
+    )
+  })
+
+  it("should ignore an empty query, an empty hash and undefined values", () => {
+    const router = new LowRouter([{ path: "/foo", name: "foo" }])
+    expect(router.createUrl({ name: "foo", query: {}, hash: "" })).toBe("/foo")
+    expect(router.createUrl({ name: "foo", query: { a: undefined, b: "1" } })).toBe("/foo?b=1")
+    expect(router.createUrl({ name: "nope", query: { a: "1" }, hash: "top" })).toBe(undefined)
+    // context.hash is null without hash
+    const { hash } = router.resolveSync("/foo").context
+    expect(router.createUrl({ name: "foo", hash })).toBe("/foo")
+  })
+
+  it("should give back the same query and hash once the url is resolved", () => {
+    const router = new LowRouter([{ path: "/foo", name: "foo" }])
+    const query = { q: "a&b=c #1", tag: "café noir" }
+    for (const hash of ["café noir", "100%", "a/b?c=d"]) {
+      const { context } = router.resolveSync({ name: "foo", query, hash })
+      expect(context.query).toEqual(query)
+      expect(context.hash).toBe(hash)
+    }
+  })
 })

@@ -97,7 +97,7 @@ router.resolve("/").then(({ response, context }) => {
 Or, with an object param:
 
 ```js
-router.resolve({ name: "user", params: { id: 123 } }).then(({ response, context }) => {
+router.resolve({ name: "user", params: { id: "123" } }).then(({ response, context }) => {
   // response: "Hello user! with id 123"
 })
 ```
@@ -116,7 +116,7 @@ const { response, context } = router.resolveSync("/admin/config")
 Or, with an object param:
 
 ```js
-const { response, context } = router.resolveSync({ name: "user", params: { id: 123 } })
+const { response, context } = router.resolveSync({ name: "user", params: { id: "123" } })
 // response: "Hello user! with id 123"
 ```
 
@@ -134,6 +134,13 @@ Params are encoded in the URL, and decoded in `context.params` once the route is
 ```js
 router.createUrl({ name: "user", params: { id: "a/b" } })
 // "/admin/user/a%2Fb"
+```
+
+`query` and `hash` are optional, `resolve` and `resolveSync` accept them too. They are the ones you get in `context.query` and `context.hash`.
+
+```js
+router.createUrl({ name: "config", query: { tab: "users" }, hash: "top" })
+// "/admin/config?tab=users#top"
 ```
 
 ### dispose
@@ -161,7 +168,7 @@ const unlisten = history.listen(async ({ location, action }) => {
 
 // Push to the browser history will trigger the router resolve method
 history.push("/foo")
-history.push(router.createUrl({ name: "bar", params: { id: 123 } }))
+history.push(router.createUrl({ name: "bar", params: { id: "123" } }))
 
 // Stop listening to history changes
 unlisten()
@@ -256,18 +263,18 @@ router.createUrl({ name: "user", params: { id: "123" } })
 const router = new LowRouter(routes, options)
 
 // Resolve a pathname or a route object
-// resolve(pathnameOrObject: string | { name: string; params?: RouteParams })
+// resolve(pathnameOrObject: string | { name: string; params?: RouteParams; query?: QueryParams; hash?: string })
 router.resolve(path)
 router.resolve({ name: "", params: {} })
 
 // Resolve synchronously
-// resolveSync(pathnameOrObject: string | { name: string; params?: RouteParams })
+// resolveSync(pathnameOrObject: string | { name: string; params?: RouteParams; query?: QueryParams; hash?: string })
 router.resolveSync(path)
 router.resolveSync({ name: "", params: {} })
 
 // Create a URL based on a route name and optional parameters
-// createUrl({ name: string; params?: RouteParams }): string
-router.createUrl({ name: "", params: {} })
+// createUrl({ name: string; params?: RouteParams; query?: QueryParams; hash?: string }): string
+router.createUrl({ name: "", params: {}, query: {}, hash: "" })
 
 // Clean up the router instance
 // dispose(): void
@@ -288,7 +295,7 @@ const options: Options = {
 
   // called when no matching route is found during resolution
   // `input` is the value passed to resolve, `pathname` is undefined if the route name doesn't exist
-  // onError: ({ pathname?: string, input: string | { name: string; params?: RouteParams } }) => void
+  // onError: ({ pathname?: string, input: PathnameOrObject }) => void
   onError: ({ pathname, input }) => {},
 
   // called after a route's action has been executed successfully

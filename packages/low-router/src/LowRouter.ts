@@ -1,12 +1,5 @@
 import debug from "@wbe/debug"
-import {
-  PathnameOrObject,
-  ResolveResult,
-  Route,
-  RouteContext,
-  RouteParams,
-  RouterOptions,
-} from "./types"
+import { PathnameOrObject, ResolveResult, Route, RouteContext, RouterOptions } from "./types"
 import { createMatcher, Matcher } from "./utils/createMatcher"
 import { compilePath as defaultCompilePath, CompilePath } from "./utils/compilePath"
 import { normalizePath } from "./utils/normalizePath"
@@ -74,7 +67,7 @@ export class LowRouter {
     const pathname =
       typeof pathnameOrObject === "string"
         ? pathnameOrObject
-        : this.createUrl({ name: pathnameOrObject?.name, params: pathnameOrObject?.params })
+        : this.createUrl({ ...pathnameOrObject })
     // match route
     const routeContext = pathname === undefined ? undefined : this.matchRoute(pathname)
     // error
@@ -142,8 +135,14 @@ export class LowRouter {
    * ex:
    *  createUrl({ name: "home" }) => "/"
    *  createUrl({ name: "user", params: { id: "1" } }) => "/user/1"
+   *  createUrl({ name: "home", query: { q: "foo" }, hash: "top" }) => "/?q=foo#top"
    */
-  public createUrl({ name, params = {} }: { name: string; params?: RouteParams }): string {
+  public createUrl({
+    name,
+    params = {},
+    query = {},
+    hash,
+  }: Exclude<PathnameOrObject, string>): string {
     const next = (name, params, routes, curBase): string => {
       for (let route of routes) {
         const path = curBase + route.path
@@ -155,7 +154,16 @@ export class LowRouter {
         }
       }
     }
-    return next(name, params, this.routes, this.options.base)
+    const pathname = next(name, params, this.routes, this.options.base)
+    if (!pathname) return
+
+    const definedQuery = Object.entries(query).filter(([, value]) => value != null)
+    const search = new URLSearchParams(definedQuery).toString()
+    return (
+      pathname +
+      (search ? `?${search}` : "") +
+      (hash ? `#${encodeURI(hash.replace(/^#/, ""))}` : "")
+    )
   }
 
   #log(...rest: any[]): void {

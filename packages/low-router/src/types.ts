@@ -5,9 +5,11 @@ export type RouteParams = { [paramName: string]: string }
 export type QueryParams = { [paramName: string]: string }
 export type Hash = string
 export type RouteProps = Record<string, any>
-export type PathnameOrObject = string | { name: string; params: RouteParams }
+export type PathnameOrObject =
+  string | { name: string; params?: RouteParams; query?: Partial<QueryParams>; hash?: Hash }
 
 export interface RouteContext {
+  // raw url given to the router, with its query and hash
   pathname: string
   params: RouteParams
   query: QueryParams
