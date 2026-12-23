@@ -6,6 +6,8 @@ export default defineConfig((): UserConfig => {
   return {
     base: "/",
     resolve: {
+      // one preact instance, the linked low-router-preact resolves its own otherwise
+      dedupe: ["preact"],
       alias: {
         "~": "/",
         react: "preact/compat",
