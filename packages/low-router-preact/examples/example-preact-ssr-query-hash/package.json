@@ -1,0 +1,31 @@
+{
+  "name": "example-preact-ssr-query-hash",
+  "private": "true",
+  "main": "src/index-client.tsx",
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "tsx server.dev.ts",
+    "reset": "rm -rf dist node_modules package-lock.json pnpm-lock.yaml tsconfig.tsbuildinfo",
+    "reinstall": "pnpm reset && pnpm install"
+  },
+  "dependencies": {
+    "@wbe/low-router": "latest",
+    "@wbe/low-router-preact": "latest",
+    "fastify": "^5.12.10",
+    "preact": "^11.3.0",
+    "preact-render-to-string": "^6.8.4"
+  },
+  "devDependencies": {
+    "@fastify/middie": "^9.4.0",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^26.6.12",
+    "chalk": "^6.0.1",
+    "portfinder-sync": "^0.0.2",
+    "sass-embedded": "^2.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-checker": "^1.1.0"
+  }
+}

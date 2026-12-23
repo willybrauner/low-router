@@ -353,6 +353,55 @@ importers:
         specifier: ^8.4.5
         version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(sass-embedded@2.3.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
 
+  packages/low-router-preact/examples/example-preact-ssr-query-hash:
+    dependencies:
+      '@wbe/low-router':
+        specifier: workspace:*
+        version: link:../../../low-router
+      '@wbe/low-router-preact':
+        specifier: workspace:*
+        version: link:../..
+      fastify:
+        specifier: ^5.12.10
+        version: 5.12.10
+      preact:
+        specifier: ^11.3.0
+        version: 11.3.0(preact-render-to-string@6.8.4)
+      preact-render-to-string:
+        specifier: ^6.8.4
+        version: 6.8.4(preact@11.3.0)
+    devDependencies:
+      '@fastify/middie':
+        specifier: ^9.4.0
+        version: 9.4.0
+      '@preact/preset-vite':
+        specifier: ^2.10.6
+        version: 2.10.6(@babel/core@7.29.21(supports-color@8.1.1))(preact@11.3.0)(supports-color@8.1.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(sass-embedded@2.3.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      chalk:
+        specifier: ^6.0.1
+        version: 6.0.1
+      portfinder-sync:
+        specifier: ^0.0.2
+        version: 0.0.2(supports-color@8.1.1)
+      sass-embedded:
+        specifier: ^2.3.0
+        version: 2.3.0
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vite:
+        specifier: ^8.4.5
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(sass-embedded@2.3.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
+      vite-plugin-checker:
+        specifier: ^1.1.0
+        version: 1.1.0(typescript@7.1.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(sass-embedded@2.3.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+
   packages/low-router-preact/examples/example-preact-ssr-static-props:
     dependencies:
       '@wbe/debug':
