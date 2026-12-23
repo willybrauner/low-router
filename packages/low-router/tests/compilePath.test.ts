@@ -78,4 +78,14 @@ describe.concurrent("compile path", () => {
     expect(compilePath("/:path*")({})).toBe("/")
     expect(compilePath("/:404*")({ "404": "anything" })).toBe("/anything")
   })
+
+  it("should encode the params", () => {
+    expect(compilePath("/tag/:t")({ t: "a/b?c#d" })).toBe("/tag/a%2Fb%3Fc%23d")
+    expect(compilePath("/tag/:t?")({ t: "café noir" })).toBe("/tag/caf%C3%A9%20noir")
+  })
+
+  it("should keep the slashes of repeated params", () => {
+    expect(compilePath("/:path*")({ path: "a b/c?d" })).toBe("/a%20b/c%3Fd")
+    expect(compilePath("/:path+")({ path: "a b/c?d" })).toBe("/a%20b/c%3Fd")
+  })
 })

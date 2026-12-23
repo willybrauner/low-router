@@ -4,6 +4,18 @@ export type RegexFn = (pattern: string) => { keys: Record<"name", string>[]; reg
 export type CreateMatcher = (regexFn?: RegexFn) => Matcher
 export type Matcher = (pattern: string, path: string) => [boolean, RouteParams, QueryParams, Hash]
 
+// encode accents and spaces only: a raw path and its encoded version become the same
+const encodePath = (path: string): string => path.replace(/[^\x21-\x7e]+/g, encodeURIComponent)
+
+// a malformed value is returned as is
+const decode = (value: string | undefined): string | undefined => {
+  try {
+    return value && decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 /**
  * Base stolen from https://github.com/molefrog/wouter/blob/main/matcher.js
  * @name CreateMatcher
@@ -19,7 +31,7 @@ export const createMatcher: CreateMatcher = (regexFn: RegexFn = pathToRegexp): M
   let cache = {}
 
   // obtains a cached regexp version of the pattern
-  const getRegexp = (pattern) => cache[pattern] || (cache[pattern] = regexFn(pattern))
+  const getRegexp = (pattern) => cache[pattern] || (cache[pattern] = regexFn(encodePath(pattern)))
 
   // pattern is path with dynamic params
   // pathname is static URL pathname we want to compare with pattern
@@ -31,7 +43,7 @@ export const createMatcher: CreateMatcher = (regexFn: RegexFn = pathToRegexp): M
 
     // Extract hash
     if (hashIndex !== -1) {
-      hash = pathname.slice(hashIndex + 1)
+      hash = decode(pathname.slice(hashIndex + 1))
     }
 
     // Extract query parameters
@@ -45,6 +57,7 @@ export const createMatcher: CreateMatcher = (regexFn: RegexFn = pathToRegexp): M
     for (let e of ["?", "#"]) {
       pathname = pathname.includes(e) ? pathname.split(e)[0] : pathname
     }
+    pathname = encodePath(pathname)
 
     // exec custom regexFn
     const { regexp, keys } = getRegexp(pattern || "")
@@ -59,7 +72,7 @@ export const createMatcher: CreateMatcher = (regexFn: RegexFn = pathToRegexp): M
     // If test exists, populate params with actual values
     if (test) {
       keys.forEach((key, i) => {
-        params[key.name] = test[i + 1]
+        params[key.name] = decode(test[i + 1])
       })
     } else {
       // very naive partial match handling
@@ -69,7 +82,7 @@ export const createMatcher: CreateMatcher = (regexFn: RegexFn = pathToRegexp): M
       patternSegments.forEach((seg, i) => {
         if (seg.startsWith(":") && segments[i]) {
           const paramName = seg.slice(1)
-          params[paramName] = segments[i]
+          params[paramName] = decode(segments[i])
         }
       })
     }
