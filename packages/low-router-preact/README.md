@@ -36,6 +36,8 @@ It supports out of the box, SSR routing, nested router instances, I18n and route
 npm i @wbe/low-router @wbe/low-router-preact
 ```
 
+Works with Preact `^10.29.0` and `^11.0.0`. With Preact 11 and SSR, use `preact-render-to-string` 6.8.2 or later.
+
 ## Usage
 
 To make it works, we need to:
@@ -43,7 +45,7 @@ To make it works, we need to:
 - Create a routes list witch render a Route component depending on each path.
 - Create a `LowRouter` instance & and a `browserHistory` give it as props to `<Router />` component.
 - Add `<Stack />` in children of the Router instance.
-- "forwardRef" each route components to make it handle by the Stack.
+- Expose a ref on each route component to make it handle by the Stack: with the `ref` prop (Preact 11) or `forwardRef` (Preact 10 and 11).
 
 main.tsx:
 
@@ -105,13 +107,13 @@ Home.tsx
 ```tsx
 import { useRef, useImperativeHandle } from "preact/hooks"
 
-const Home = (props, ref) => {
+const Home = (props) => {
   const rootRef = useRef(null)
 
-  // Each route need to attached name, DOM root, playIn & playOut to the forwarded ref.
-  // The Stack use this forwarded ref in order to control the component.
+  // Each route need to attached name, DOM root, playIn & playOut to the ref.
+  // The Stack use this ref in order to control the component.
   useImperativeHandle(
-    ref,
+    props.ref,
     () => ({
       name: "Home",
       root: rootRef.current,
@@ -123,8 +125,24 @@ const Home = (props, ref) => {
   return <div ref={rootRef}>Hello home!</div>
 }
 
+export default Home
+```
+
+In TypeScript, type the ref with `ref?: Ref<RouteRef>` in the page props (`RouteRef` is exported by `@wbe/low-router-preact`).
+
+Preact 10 does not pass `ref` as a prop, wrap the component with `forwardRef`. It still works with Preact 11, so existing pages don't need to change:
+
+```tsx
+import { forwardRef } from "preact/compat"
+
+const Home = (props, ref) => {
+  // same content
+}
+
 export default forwardRef(Home)
 ```
+
+With Preact 11, the Stack doesn't run the transition to a page that exposes no ref: the previous page stays mounted.
 
 ## Nested routes
 
@@ -173,7 +191,7 @@ Admin.tsx
 ```tsx
 import { useRef, useImperativeHandle } from "preact/hooks"
 
-const Admin = (props, ref) => {
+const Admin = (props) => {
   // ...
 
   const subRouter = useCreateRouter({ from: "admin" })
@@ -192,7 +210,7 @@ const Admin = (props, ref) => {
   )
 }
 
-export default forwardRef(Admin)
+export default Admin
 ```
 
 ## i18n

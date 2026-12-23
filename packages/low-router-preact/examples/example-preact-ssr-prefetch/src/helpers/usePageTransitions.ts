@@ -1,9 +1,7 @@
 import { Interpol } from "@wbe/interpol"
-import { ForwardedRef } from "preact/compat"
+import { Ref } from "preact"
 import { useImperativeHandle, useRef } from "preact/hooks"
-import { StackTransitionsParams } from "@wbe/low-router-preact"
-
-export type PageRef = Pick<StackTransitionsParams["current"], "playIn" | "playOut" | "root">
+import { RouteRef } from "@wbe/low-router-preact"
 
 // Fade the opacity of an element from its current value
 const fade = (el: HTMLElement, from: number, to: number): Promise<void> =>
@@ -19,7 +17,7 @@ const fade = (el: HTMLElement, from: number, to: number): Promise<void> =>
 /**
  * Page playIn & playOut used by the Stack, returns the ref of the page root
  */
-export const usePageTransitions = (ref: ForwardedRef<PageRef>) => {
+export const usePageTransitions = (ref: Ref<RouteRef> | undefined) => {
   const rootRef = useRef<HTMLDivElement>(null)
   useImperativeHandle(
     ref,

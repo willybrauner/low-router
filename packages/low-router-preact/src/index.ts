@@ -2,7 +2,7 @@
 export { Router, RouterContext, ROUTERS } from "./components/Router"
 export type { IRouterContext } from "./components/Router"
 export { Stack } from "./components/Stack"
-export type { StackTransitionsParams } from "./components/Stack"
+export type { RouteRef, StackTransitionsParams } from "./components/Stack"
 export { Link } from "./components/Link"
 
 // hooks

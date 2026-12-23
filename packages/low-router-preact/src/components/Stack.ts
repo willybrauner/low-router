@@ -16,7 +16,7 @@ export interface RouteRef {
   playIn: () => Promise<void>
   playOut: () => Promise<void>
   root: HTMLElement
-  name: string
+  name?: string
   routeId?: number
 }
 

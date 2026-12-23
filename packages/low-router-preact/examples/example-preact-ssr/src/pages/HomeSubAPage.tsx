@@ -1,16 +1,18 @@
 import { useImperativeHandle, useRef } from "preact/hooks"
-import { MutableRefObject, forwardRef } from "preact/compat"
+import { Ref } from "preact"
+import { RouteRef } from "@wbe/low-router-preact"
 import { defaultTransitions } from "~/src/helpers/defaultTransitions"
 
 interface IProps {
   className?: string
+  ref?: Ref<RouteRef>
 }
 
-function HomeSubAPage(props: IProps, ref: MutableRefObject<any>) {
+function HomeSubAPage(props: IProps) {
   const rootRef = useRef(null)
 
   useImperativeHandle(
-    ref,
+    props.ref,
     () => ({
       playIn: () => defaultTransitions(rootRef.current).playIn(),
       playOut: () => defaultTransitions(rootRef.current).playOut(),
@@ -26,4 +28,4 @@ function HomeSubAPage(props: IProps, ref: MutableRefObject<any>) {
   )
 }
 
-export default forwardRef(HomeSubAPage)
+export default HomeSubAPage

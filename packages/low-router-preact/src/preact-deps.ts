@@ -15,8 +15,7 @@ export { useRef } from "preact/hooks"
 
 // Conditional type alias to choose between React and Preact types
 export type AnchorHTMLAttributes<T extends EventTarget> =
-  | import("preact/compat").AnchorHTMLAttributes<T>
-  | import("preact").JSX.HTMLAttributes<T>
+  import("preact/compat").AnchorHTMLAttributes<T>
 export type MutableRefObject<T> = import("preact/compat").MutableRefObject<T> | { current: T }
 export type PropsWithChildren<T> = T & { children?: preact.ComponentChildren }
 export type ReactElement = import("preact/compat").ReactElement

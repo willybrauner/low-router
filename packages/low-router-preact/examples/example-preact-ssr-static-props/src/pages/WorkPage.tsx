@@ -1,17 +1,19 @@
 import { useImperativeHandle, useRef } from "preact/hooks"
-import { MutableRefObject, forwardRef } from "preact/compat"
+import { Ref } from "preact"
+import { RouteRef } from "@wbe/low-router-preact"
 
 interface IProps {
   className?: string
   params: { id: string }
   data: { title: string }
+  ref?: Ref<RouteRef>
 }
 
-function WorkPage(props: IProps, ref: MutableRefObject<any>) {
+function WorkPage(props: IProps) {
   const rootRef = useRef<HTMLDivElement>(null)
 
   useImperativeHandle(
-    ref,
+    props.ref,
     () => ({
       playIn: () => Promise.resolve(),
       playOut: () => Promise.resolve(),
@@ -27,4 +29,4 @@ function WorkPage(props: IProps, ref: MutableRefObject<any>) {
   )
 }
 
-export default forwardRef(WorkPage)
+export default WorkPage

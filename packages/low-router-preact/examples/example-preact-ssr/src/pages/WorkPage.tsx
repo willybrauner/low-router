@@ -1,19 +1,20 @@
 import { useImperativeHandle, useRef } from "preact/hooks"
-import { MutableRefObject, forwardRef } from "preact/compat"
+import { Ref } from "preact"
 import { defaultTransitions } from "~/src/helpers/defaultTransitions"
-import { useRouter } from "@wbe/low-router-preact"
+import { useRouter, RouteRef } from "@wbe/low-router-preact"
 
 interface IProps {
   className?: string
   params: { id: string }
+  ref?: Ref<RouteRef>
 }
 
-function WorkPage(props: IProps, ref: MutableRefObject<any>) {
+function WorkPage(props: IProps) {
   const rootRef = useRef<HTMLDivElement>(null)
   const { i18n } = useRouter()
 
   useImperativeHandle(
-    ref,
+    props.ref,
     () => ({
       playIn: () => defaultTransitions(rootRef.current).playIn(),
       playOut: () => defaultTransitions(rootRef.current).playOut(),
@@ -29,4 +30,4 @@ function WorkPage(props: IProps, ref: MutableRefObject<any>) {
   )
 }
 
-export default forwardRef(WorkPage)
+export default WorkPage
