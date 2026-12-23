@@ -23,6 +23,9 @@ export interface Resolve {
   context: RouteContext
 }
 
+// context is undefined if no route matches
+export type ResolveResult = Resolve | { response: undefined; context: undefined }
+
 export interface Route {
   path: string
   name?: string
@@ -36,7 +39,7 @@ export interface RouterOptions {
   onInit: () => void
   onResolve: ({ response, context }: Resolve) => void
   onDispose: () => void
-  onError: () => void
+  onError: (info: { pathname?: string; input: PathnameOrObject }) => void
   matcher: Matcher
   compilePath: CompilePath
   id?: number | string

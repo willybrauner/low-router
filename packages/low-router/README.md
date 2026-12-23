@@ -102,6 +102,8 @@ router.resolve({ name: "user", params: { id: 123 } }).then(({ response, context 
 })
 ```
 
+If no route matches, `response` and `context` are `undefined`: the `onError` option is called, not `onResolve`. `resolveSync` does the same.
+
 ### resolveSync
 
 The `resolveSync` method is the same than resolve, but synchronously. It returns the action result and route context directly.
@@ -278,8 +280,9 @@ const options: Options = {
   onInit: () => {},
 
   // called when no matching route is found during resolution
-  // onError: () => void
-  onError: (context, error) => {},
+  // `input` is the value passed to resolve, `pathname` is undefined if the route name doesn't exist
+  // onError: ({ pathname?: string, input: string | { name: string; params?: RouteParams } }) => void
+  onError: ({ pathname, input }) => {},
 
   // called after a route's action has been executed successfully
   // onResolve: ({response: ActionResponse<A>, context: RouteContext<A, P>}) => void

@@ -1,5 +1,12 @@
 import debug from "@wbe/debug"
-import { PathnameOrObject, Resolve, Route, RouteContext, RouteParams, RouterOptions } from "./types"
+import {
+  PathnameOrObject,
+  ResolveResult,
+  Route,
+  RouteContext,
+  RouteParams,
+  RouterOptions,
+} from "./types"
 import { createMatcher, Matcher } from "./utils/createMatcher"
 import { compilePath as defaultCompilePath, CompilePath } from "./utils/compilePath"
 import { normalizePath } from "./utils/normalizePath"
@@ -33,8 +40,9 @@ export class LowRouter {
    * Resolve
    * return a Promise witch return the action result
    */
-  public async resolve(pathnameOrObject: PathnameOrObject): Promise<Resolve> {
+  public async resolve(pathnameOrObject: PathnameOrObject): Promise<ResolveResult> {
     const obj = this.#resolver(pathnameOrObject)
+    if (!obj.context) return obj
     if (typeof obj.context.route?.action === "function") {
       obj.response = await obj.context.route.action(obj.context)
     }
@@ -46,9 +54,10 @@ export class LowRouter {
    * ResolveSync
    * return response synchronously
    */
-  public resolveSync(pathnameOrObject: PathnameOrObject): Resolve {
+  public resolveSync(pathnameOrObject: PathnameOrObject): ResolveResult {
     const obj = this.#resolver(pathnameOrObject)
-    if (typeof obj.context?.route?.action === "function") {
+    if (!obj.context) return obj
+    if (typeof obj.context.route?.action === "function") {
       obj.response = obj.context.route.action(obj.context)
     }
     this.options.onResolve?.(obj)
@@ -61,16 +70,17 @@ export class LowRouter {
    * @private
    */
   #resolver(pathnameOrObject: PathnameOrObject) {
-    // match route
-    const routeContext = this.matchRoute(
+    // undefined if the route name doesn't exist
+    const pathname =
       typeof pathnameOrObject === "string"
         ? pathnameOrObject
         : this.createUrl({ name: pathnameOrObject?.name, params: pathnameOrObject?.params })
-    )
+    // match route
+    const routeContext = pathname === undefined ? undefined : this.matchRoute(pathname)
     // error
     if (!routeContext) {
       this.#log(`No matching route found with pathname ${pathnameOrObject}`, this.routes)
-      this.options.onError?.()
+      this.options.onError?.({ pathname, input: pathnameOrObject })
       return { response: undefined, context: undefined }
     }
     // save current context
