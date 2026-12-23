@@ -83,9 +83,6 @@ importers:
       preact:
         specifier: ^11.3.0
         version: 11.3.0(preact-render-to-string@6.8.4)
-      preact-10:
-        specifier: npm:preact@^10.29.8
-        version: preact@10.29.8(preact-render-to-string@6.8.4)
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(@swc/core@1.15.21)(postcss@8.5.35)(tsx@4.21.0)(typescript@5.9.3)
@@ -2373,14 +2370,6 @@ packages:
     resolution: {integrity: sha512-OsrJuD6MuGhgmrwdqjPU4iJaCLcgLLz9XUBVZmrjzqTgdLZ1dzlCOue+i2L4Tv9gSSw9rhTff5Zgu5lTfP4iZA==}
     peerDependencies:
       preact: '>=10 || >= 11.0.0-0'
-
-  preact@10.29.8:
-    resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
-    peerDependencies:
-      preact-render-to-string: '>=5'
-    peerDependenciesMeta:
-      preact-render-to-string:
-        optional: true
 
   preact@11.3.0:
     resolution: {integrity: sha512-wVrk8JgYg6prRFvdGssPI+ZDFNKc5sAlihtovQ/9ZiLYgqctQMGCzlXuPUeYuAO7WwjTPLhvsrD+xMrHZqdKfg==}
@@ -5105,10 +5094,6 @@ snapshots:
   preact-render-to-string@6.8.4(preact@11.3.0):
     dependencies:
       preact: 11.3.0(preact-render-to-string@6.8.4)
-
-  preact@10.29.8(preact-render-to-string@6.8.4):
-    optionalDependencies:
-      preact-render-to-string: 6.8.4(preact@11.3.0)
 
   preact@11.3.0(preact-render-to-string@6.8.4):
     optionalDependencies:
