@@ -29,3 +29,12 @@ export function requestStaticProps(context: RouteContext, path: string): Promise
   }
   return request
 }
+
+/**
+ * Empty the static props cache: the next navigations call getStaticProps again
+ */
+export function clearStaticPropsCache(): void {
+  // a new object: a request in flight still writes in the old one
+  ROUTERS.staticPropsCache = {}
+  PENDING.clear()
+}

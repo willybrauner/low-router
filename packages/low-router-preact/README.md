@@ -30,6 +30,7 @@ It supports out of the box, SSR routing, nested router instances, I18n and route
 - [Utils](#utils)
   - [setLocation](#setlocation)
   - [prefetch](#prefetch)
+  - [clearStaticPropsCache](#clearstaticpropscache)
 - [Credits](#credits)
 
 ## Installation
@@ -576,6 +577,17 @@ import { lazy } from "@wbe/low-router-preact"
 
 const Blog = lazy(() => import("./Blog"))
 const routes = [{ name: "blog", path: "/blog/:id", action: () => Blog }]
+```
+
+### clearStaticPropsCache
+
+The result of `getStaticProps` is cached by url, until the page is reloaded.
+Empty this cache when the data changes, after a login for example: the next navigations call `getStaticProps` again.
+The current page keeps its props.
+
+```ts
+await login()
+clearStaticPropsCache()
 ```
 
 ## Credits
