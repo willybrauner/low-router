@@ -1,5 +1,18 @@
 # @wbe/low-router-preact
 
+## 0.16.0
+
+### Minor Changes
+
+- 5e7e53f: Add `clearStaticPropsCache`, to call `getStaticProps` again on the next navigations
+
+  ```ts
+  await login()
+  clearStaticPropsCache()
+  ```
+
+  The current page keeps its props.
+
 ## 0.15.0
 
 ### Minor Changes
