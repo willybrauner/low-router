@@ -8,13 +8,9 @@ import { useRouter } from "./useRouter"
  * @param from Route name of the component where the router is created
  * @param id Unique id for the router instance
  */
-export const useCreateRouter = ({
-  from,
-  id,
-}: {
-  from: RouteName
-  id: number | string
-}): LowRouter => {
+
+// prettier-ignore
+export const useCreateRouter = ({ from, id }: { from: RouteName, id: number | string }): LowRouter => {
   const { routes, base: parentBase, i18n } = useRouter()
 
   return useMemo<LowRouter>(() => {
