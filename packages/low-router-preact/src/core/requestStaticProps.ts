@@ -1,14 +1,16 @@
 import { RouteContext } from "@wbe/low-router"
 import { ROUTERS } from "../components/Router"
+import { addQueryToUrl } from "../helpers/addQueryToUrl"
 import { useCache } from "./useCache"
 
 // getStaticProps requests in flight, by url: a navigation reuses the one started by a prefetch
 const PENDING = new Map<string, Promise<any>>()
 
 /**
- * Static props of an url: from the cache, the request in flight, or a new request (cached)
+ * Static props of an url & its query: from the cache, the request in flight, or a new request (cached)
  */
-export function requestStaticProps(context: RouteContext, url: string): Promise<any> {
+export function requestStaticProps(context: RouteContext, path: string): Promise<any> {
+  const url = addQueryToUrl(path, context.query)
   const cache = useCache(ROUTERS.staticPropsCache, "requestStaticProps")
   const cached = cache.get(url)
   if (cached) return Promise.resolve(cached)

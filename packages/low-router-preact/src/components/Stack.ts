@@ -73,7 +73,7 @@ export function Stack({ transitions, clampRoutesRender = true, as = "div", class
     (
       state,
       action: {
-        type: "update" | "unmount-prev"
+        type: "update" | "refresh" | "unmount-prev"
         prevContext?: RouteContext
         currentContext?: RouteContext
         routeIdToRemove?: number
@@ -91,6 +91,14 @@ export function Stack({ transitions, clampRoutesRender = true, as = "div", class
           }
           // log(id, "update", newStates)
           return newStates
+
+        case "refresh":
+          return {
+            ...state,
+            stackRoutes: state.stackRoutes.map((e) =>
+              e.routeId === action.currentContext.routeId ? action.currentContext : e,
+            ),
+          }
 
         case "unmount-prev":
           const stackRoutes = state.stackRoutes?.filter(
@@ -131,8 +139,10 @@ export function Stack({ transitions, clampRoutesRender = true, as = "div", class
     if (!currentContext) return
     // the first route, already in the stack since the first render
     const lastRoute = state.stackRoutes?.[state.stackRoutes.length - 1]
-    if (lastRoute?.routeId === currentContext.routeId) return
-    dispatch({ type: "update", prevContext, currentContext })
+    if (lastRoute === currentContext) return
+    // same page, its query or hash changed: update its props without transition
+    const type = lastRoute?.routeId === currentContext.routeId ? "refresh" : "update"
+    dispatch({ type, prevContext, currentContext })
   }, [prevContext, currentContext])
 
   /**

@@ -7,13 +7,12 @@ import {
   ReactElement,
   createElement,
 } from "../preact-deps"
+import { ComponentChildren } from "preact"
 
-import { normalizePath, RouteParams } from "@wbe/low-router"
+import { normalizePath, PathnameOrObject } from "@wbe/low-router"
 import { useRouter } from "../hooks/useRouter"
 import { joinPaths } from "../helpers/joinPaths"
-import { ROUTERS } from "./Router"
-import { addLocaleToUrl } from "../helpers/addLocaleToUrl"
-import { composeUrlByRouteName } from "../core/composeUrlByRouteName"
+import { composeUrl } from "../core/composeUrl"
 import { isServer } from "@wbe/utils"
 import { prefetch } from "../core/prefetch"
 
@@ -21,24 +20,39 @@ import { prefetch } from "../core/prefetch"
 type TAnchorWithoutHref = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">
 
 export interface ILinkProps extends PropsWithChildren<TAnchorWithoutHref> {
-  to: string | { name: string; params?: RouteParams }
+  to: PathnameOrObject
   // prefetch the route code & static props on pointer enter & focus (default true)
   prefetch?: boolean
   onClick?: () => void
   className?: string
-  children
+  children: ComponentChildren
 }
+
+/**
+ * Active if on the same path, and the same query & hash if the link has some.
+ * URL encodes both: the location given by the browser is encoded, the link may not be
+ *
+ * ex
+ * isActiveUrl("/work", "/work?page=2#top")  // true
+ * isActiveUrl("/work?page=2", "/work")      // false
+ * isActiveUrl("/café", "/caf%C3%A9")        // true
+ */
+const isActiveUrl = (url: string, location: string): boolean => {
+  if (!url || !location) return false
+  // "a" is a fake host: without it, URL takes the first path segment as the host
+  const link = new URL(`http://a${url}`)
+  const current = new URL(`http://a${location}`)
+  return (
+    normalizePath(link.pathname) === normalizePath(current.pathname) &&
+    (!link.search || link.search === current.search) &&
+    (!link.hash || link.hash === current.hash)
+  )
+}
+
 function Link(props: ILinkProps, ref: MutableRefObject<any>): ReactElement {
   const { router, history, staticLocation, currentContext, i18n } = useRouter()
 
-  const url = useMemo(() => {
-    return typeof props.to === "string"
-      ? normalizePath(joinPaths([ROUTERS.base, addLocaleToUrl(props.to)]))
-      : composeUrlByRouteName(props.to.name, {
-          code: i18n?.currentLocale?.code,
-          ...props.to.params,
-        })
-  }, [props.to, router])
+  const url = useMemo(() => composeUrl(props.to, i18n), [props.to, router])
 
   const click = (e: Event) => {
     e.preventDefault()
@@ -51,8 +65,7 @@ function Link(props: ILinkProps, ref: MutableRefObject<any>): ReactElement {
   }
 
   const isActive = useMemo(() => {
-    const location = isServer() ? staticLocation : currentContext?.pathname
-    return location === url || location === normalizePath(url)
+    return isActiveUrl(url, isServer() ? staticLocation : currentContext?.pathname)
   }, [staticLocation, currentContext, url])
 
   return createElement(

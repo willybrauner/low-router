@@ -1,0 +1,57 @@
+body {
+  font-size: 1.1rem;
+  font-family: monospace, sans-serif;
+  line-height: 1.6;
+  margin: 0;
+  padding: 1rem;
+  color: #f0f0f0;
+  background-color: #1a1a1a;
+}
+
+a {
+  color: #3aa48f;
+  display: block;
+  width: fit-content;
+
+  &.active {
+    color: #f0f0f0;
+  }
+}
+
+pre {
+  margin: 1rem 0;
+  font-size: 0.9rem;
+  white-space: pre-wrap;
+}
+
+.Menu {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  width: 22rem;
+}
+
+.Stack {
+  margin-left: 26rem;
+}
+
+.Infos {
+  position: sticky;
+  top: 0;
+  padding-bottom: 1rem;
+  background-color: #1a1a1a;
+
+  input {
+    width: 100%;
+    max-width: 24rem;
+    font: inherit;
+  }
+}
+
+section {
+  height: 90vh;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #555;
+  scroll-margin-top: 18rem;
+}

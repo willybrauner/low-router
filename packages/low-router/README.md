@@ -37,11 +37,11 @@
 
 The examples of this repo are available on codesandbox:
 
-- [basic](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/examples/basic)
-- [basic-resolve-sync](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/examples/basic-resolve-sync)
-- [compose](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/examples/compose)
-- [custom-matcher](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/examples/custom-path-to-regexp)
-- [react-nested-routes](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/examples/react-nested-routes)
+- [basic](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/packages/low-router/examples/basic)
+- [basic-resolve-sync](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/packages/low-router/examples/basic-resolve-sync)
+- [compose](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/packages/low-router/examples/compose)
+- [custom-matcher](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/packages/low-router/examples/custom-path-to-regexp)
+- [react-nested-routes](https://codesandbox.io/s/github/willybrauner/low-router/tree/main/packages/low-router/examples/react-nested-routes)
 
 ## Installation
 

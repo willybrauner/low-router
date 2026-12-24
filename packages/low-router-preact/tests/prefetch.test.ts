@@ -40,6 +40,11 @@ describe("prefetch", () => {
     expect(ROUTERS.staticPropsCache["/work/foo"]).toEqual({ slug: "foo" })
   })
 
+  it("should give the query and the hash to getStaticProps", () => {
+    prefetch({ name: "work", params: { slug: "foo" }, query: { tab: "x" }, hash: "top" })
+    expect(getStaticProps.mock.calls[0][0]).toMatchObject({ query: { tab: "x" }, hash: "top" })
+  })
+
   it("should only preload the component of a route without static props", () => {
     prefetch("/")
     expect(preload).toHaveBeenCalledTimes(1)

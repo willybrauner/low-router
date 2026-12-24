@@ -12,7 +12,9 @@ It supports out of the box, SSR routing, nested router instances, I18n and route
 ## Table of Contents
 
 - [Installation](#installation)
+- [Examples](#examples)
 - [Usage](#usage)
+- [Query and hash](#query-and-hash)
 - [Nested Routes](#nested-routes)
 - [i18n](#i18n)
   - [setup](#i18n-setup)
@@ -37,6 +39,15 @@ npm i @wbe/low-router @wbe/low-router-preact
 ```
 
 Works with Preact `^10.29.0` and `^11.0.0`. With Preact 11 and SSR, use `preact-render-to-string` 6.8.2 or later.
+
+## Examples
+
+Clone the repo, then run `pnpm i`, `pnpm build` and the command of the example:
+
+- [ssr](https://github.com/willybrauner/low-router/tree/main/packages/low-router-preact/examples/example-preact-ssr): i18n, nested routes, lazy pages and transitions. `pnpm dev:example-preact-ssr`
+- [ssr-static-props](https://github.com/willybrauner/low-router/tree/main/packages/low-router-preact/examples/example-preact-ssr-static-props): `getStaticProps`. `pnpm dev:example-preact-ssr-static-props`
+- [ssr-prefetch](https://github.com/willybrauner/low-router/tree/main/packages/low-router-preact/examples/example-preact-ssr-prefetch): code and data loaded before the click. `pnpm dev:example-preact-ssr-prefetch`
+- [ssr-query-hash](https://github.com/willybrauner/low-router/tree/main/packages/low-router-preact/examples/example-preact-ssr-query-hash): page updated by a new query or hash. `pnpm dev:example-preact-ssr-query-hash`
 
 ## Usage
 
@@ -144,6 +155,18 @@ export default forwardRef(Home)
 
 With Preact 11, the Stack doesn't run the transition to a page that exposes no ref: the previous page stays mounted.
 
+## Query and hash
+
+A page receives `query` and `hash` as props, `useRouter().currentContext` has them too.
+When only the query or the hash changes, the page stays mounted and gets the new props, without transition.
+`getStaticProps` is called once by query.
+
+```tsx
+const Search = ({ query }) => (
+  <Link to={{ name: "search", query: { page: "2" } }}>{`page ${query.page}`}</Link>
+)
+```
+
 ## Nested routes
 
 `low-router` support nested routes, `low-router-preact` too!
@@ -194,7 +217,7 @@ import { useRef, useImperativeHandle } from "preact/hooks"
 const Admin = (props) => {
   // ...
 
-  const subRouter = useCreateRouter({ from: "admin" })
+  const subRouter = useCreateRouter({ from: "admin", id: 2 })
 
   return (
     <div ref={rootRef}>
@@ -320,7 +343,83 @@ i18n.redirectToBrowserLocale(): void
 
 ## SSR
 
-TODO
+The server renders the page of the requested URL with its data, then the browser hydrates it.
+
+### 1. Load the data of a page
+
+`getStaticProps` returns the props of the page. The server calls it for the first page, the browser for the next ones.
+
+```ts
+export const routes = [
+  { path: "/", name: "home", action: () => Home },
+  {
+    path: "/blog/:id",
+    name: "blog",
+    action: () => Blog,
+    getStaticProps: async ({ params, query }, locale) => ({ post: await fetchPost(params.id) }),
+  },
+]
+```
+
+### 2. Render on the server
+
+`url` is the path of the request with its query, ex: `/blog/foo?tab=bar`.
+
+```tsx
+import { renderToStringAsync } from "preact-render-to-string"
+import { LowRouter } from "@wbe/low-router"
+import { getStaticPropsFromUrl, Router } from "@wbe/low-router-preact"
+
+export async function render(url: string): Promise<{ status: number; html: string }> {
+  const router = new LowRouter(routes)
+  const initialStaticProps = await getStaticPropsFromUrl(url, router)
+
+  const app = await renderToStringAsync(
+    <Router router={router} staticLocation={url} initialStaticProps={initialStaticProps}>
+      <App />
+    </Router>
+  )
+  // "<" is escaped: the data can't close the script tag
+  const data = JSON.stringify(initialStaticProps ?? {}).replace(/</g, "\\u003c")
+
+  return {
+    // the Stack is empty if no route matches the url
+    status: router.matchRoute(url) ? 200 : 404,
+    html: `<!DOCTYPE html>
+<html>
+  <body>
+    <div id="root">${app}</div>
+    <script>window.__INITIAL_STATIC_PROPS__ = ${data}</script>
+    <script type="module" src="/client.js"></script>
+  </body>
+</html>`,
+  }
+}
+```
+
+### 3. Hydrate in the browser
+
+```tsx
+import { hydrate } from "preact"
+import { createBrowserHistory, LowRouter } from "@wbe/low-router"
+import { Router } from "@wbe/low-router-preact"
+
+hydrate(
+  <Router
+    router={new LowRouter(routes)}
+    history={createBrowserHistory()}
+    initialStaticProps={window.__INITIAL_STATIC_PROPS__}
+  >
+    <App />
+  </Router>,
+  document.getElementById("root")
+)
+```
+
+### Good to know
+
+- The browser never sends the hash: `props.hash` is `null` on the server. Use it in an effect, not in the first render.
+- With i18n, the server needs the URL too: `new I18n(locales, { base, staticLocation: url })`. Pass `i18n` to `<Router />`, and as third param of `getStaticPropsFromUrl`.
 
 ## Components
 
@@ -336,12 +435,14 @@ This is the component orchestrating the routing logic thanks to the LowRouter in
 
 #### props
 
-- **routes**: `Route[]` - routes list
-- **options**: `Partial<RouterOptions>` - router options
-- **children**: `ReactElement` - main app component
+- **router**: `LowRouter` - router instance
+- **children**: `ComponentChildren` - main app component
 - **history**: `HistoryAPI | any` - history instance ("any" because it can receive a custom history like "remix/history")
-- **staticLocation**: `string` - static location passed to the main Router component if exist
+- **staticLocation**: `string` - URL to render on the server, see [SSR](#ssr)
+- **initialStaticProps**: `InitialStaticProps` - static props of the first page, see [SSR](#ssr)
 - **i18n**: `I18n` - i18n instance if exist
+
+A nested Router only needs `router` and `children`.
 
 ### Stack
 
@@ -352,6 +453,8 @@ and manage the transitions between current and prev route.
 
 - **transitions**: `(T: { prev: RouteRef; current: RouteRef; unmountPrev: () => void }) => Promise<void>` - custom transitions function
 - **clampRoutesRender**: `boolean` - clamp Routes render number to two routes, prev & next
+- **as**: `string` - HTML tag of the wrapper element (default `"div"`)
+- **className**: `string` - class name of the wrapper element
 
 The cool thing is that you can pass a custom transitions function to the Stack component.
 
@@ -375,11 +478,12 @@ This is a simple link component that allows to navigate to a route by clicking o
 ```tsx
 <Link to={{ name: "home" }}>{"home"}</Link>
 <Link to="/about">{"about"}</Link>
+<Link to={{ name: "blog", params: { id: "foo" }, query: { tab: "bar" }, hash: "top" }}>{"foo"}</Link>
 ```
 
 #### props
 
-- **to**: `string | { name: string; params?: RouteParams }` - route name or path
+- **to**: `string | { name: string; params?: RouteParams; query?: QueryParams; hash?: string }` - route name or path
 - **prefetch**: `boolean` - prefetch the route on pointer enter & focus, see [prefetch](#prefetch) (default `true`)
 - **onClick**: `() => void` - custom click handler
 - **className**: `string` - custom class name
@@ -445,12 +549,12 @@ This utility function allows to navigate to a route by giving a route name or pa
 It is useful when you need to navigate from a function or a custom event.
 
 ```ts
-setLocation({ to: "blog", params: { id: "foo" } })
+setLocation({ name: "blog", params: { id: "foo" }, query: { tab: "bar" }, hash: "top" })
 ```
 
 #### params
 
-- **to**: `string | { name: string; params?: RouteParams }` - route name or path
+- **to**: `string | { name: string; params?: RouteParams; query?: QueryParams; hash?: string }` - route name or path
 
 ### prefetch
 

@@ -11,6 +11,7 @@ import { InitialStaticProps } from "../core/getStaticPropsFromUrl"
 import { preloadRouteComponent } from "../core/lazy"
 import { requestStaticProps } from "../core/requestStaticProps"
 import { matchRootContext } from "../core/matchRootContext"
+import { addQueryToUrl } from "../helpers/addQueryToUrl"
 import { joinPaths } from "../helpers/joinPaths"
 
 // ------------------------------------------------------------------------------------------------- GLOBAL
@@ -111,6 +112,7 @@ function LowReactRouter(props: {
   }
 
   const _prevCtx = useRef<RouteContext>(null)
+  const _lastNavigation = useRef(0)
 
   /**
    * The root context matching a location, & its url
@@ -130,7 +132,7 @@ function LowReactRouter(props: {
    */
   const assignInitialStaticProps = (context: RouteContext, url: string): void => {
     context.props = safeMergeObjects(context.route.props, ROUTERS.initialStaticProps?.[url])
-    useCache(ROUTERS.staticPropsCache, id).set(url, context.props)
+    useCache(ROUTERS.staticPropsCache, id).set(addQueryToUrl(url, context.query), context.props)
   }
 
   /**
@@ -156,7 +158,7 @@ function LowReactRouter(props: {
   const [state, dispatch] = useReducer(
     (
       state: { prevContext: RouteContext; currentContext: RouteContext; counter: number },
-      action: { type: "update"; currentContext?: RouteContext },
+      action: { type: "update" | "refresh"; currentContext?: RouteContext },
     ) => {
       switch (action.type) {
         case "update":
@@ -165,6 +167,9 @@ function LowReactRouter(props: {
             currentContext: action.currentContext,
             counter: state.counter + 1,
           }
+        // same page, its query or hash changed
+        case "refresh":
+          return { ...state, currentContext: action.currentContext }
       }
     },
     {
@@ -189,6 +194,7 @@ function LowReactRouter(props: {
    * Handle history
    */
   const handleHistory = async ({ location }): Promise<void> => {
+    const navigation = ++_lastNavigation.current
     // Update counters
     if (IS_ROOT_ROUTER) {
       ROUTERS.routeCounter++
@@ -206,8 +212,11 @@ function LowReactRouter(props: {
 
     // check if this is the same route 'relative pathname', and if true, return
     // This step allows to avoid the rerender of parent router instances if we visit a nested route
-    if (_prevCtx.current?.relativePathname === context.relativePathname) {
-      log(id, "Same relativePathname, return.")
+    const prevCtx = _prevCtx.current
+    const isSamePage = prevCtx?.relativePathname === context.relativePathname
+    const isSameQuery = isSamePage && addQueryToUrl("", prevCtx.query) === addQueryToUrl("", context.query)
+    if (isSameQuery && prevCtx.hash === context.hash) {
+      log(id, "Same relativePathname, query & hash, return.")
       return
     }
 
@@ -237,17 +246,24 @@ function LowReactRouter(props: {
       }
     }
     // CLIENT > FIRST ROUTE, with the static props rendered by the server
-    else if (ROUTERS.isFirstRoute && ROUTERS.initialStaticProps?.[url]) {
+    else if (!prevCtx && ROUTERS.isFirstRoute && ROUTERS.initialStaticProps?.[url]) {
       assignInitialStaticProps(context, url)
+    }
+    // CLIENT > only the hash changed
+    else if (isSameQuery) {
+      context.props = prevCtx.props
     }
     // CLIENT > static props from the cache, the request started by a prefetch, or a new request
     else if (context.route.getStaticProps) {
       await _requestAndCacheStaticProps(context, url)
+      // a newer navigation started during the request
+      if (navigation !== _lastNavigation.current) return
     }
 
     // add route id to context & dispatch to the router context
-    context.routeId = ROUTE_ID++
-    dispatch({ type: "update", currentContext: context })
+    // the same page keeps its id: it stays mounted
+    context.routeId = isSamePage ? prevCtx.routeId : ROUTE_ID++
+    dispatch({ type: isSamePage ? "refresh" : "update", currentContext: context })
     ROUTERS.currentContext = context
     _prevCtx.current = context
   }
