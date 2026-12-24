@@ -12,7 +12,7 @@ import DDPage from "~/src/pages/DDPage"
 import HomeSubAPage from "~/src/pages/HomeSubAPage"
 import HomeSubBPage from "~/src/pages/HomeSubBPage"
 import { Locale } from "@wbe/low-router-preact"
-import { Route } from "@wbe/low-router"
+import { Route, RouteNames } from "@wbe/low-router"
 
 export const routes = [
   {
@@ -132,3 +132,12 @@ export const routes = [
  */
 export const locales: Locale[] = [{ code: "fr" }, { code: "en" }]
 export const defaultLocaleInUrl = false
+
+
+
+
+declare module "@wbe/low-router" {
+  interface Register {
+    routeName: RouteNames<typeof routes>
+  }
+}

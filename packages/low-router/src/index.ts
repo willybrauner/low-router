@@ -7,6 +7,9 @@ export type {
   RouteProps,
   RouterOptions,
   PathnameOrObject,
+  Register,
+  RouteName,
+  RouteNames,
 } from "./types"
 
 // utils
