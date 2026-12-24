@@ -1,5 +1,66 @@
 # @wbe/low-router
 
+## 0.11.0
+
+### Minor Changes
+
+- 21b3bf9: Add `query` and `hash` to `createUrl`, `resolve` and `resolveSync`
+
+  ```js
+  router.createUrl({ name: "search", query: { q: "foo" }, hash: "top" }) // "/search?q=foo#top"
+  ```
+
+  `params` is now optional in `resolve({ name })`, as documented.
+
+- e034209: Encode the route params in the urls, and decode them in the context
+
+  ```js
+  router.createUrl({ name: "user", params: { id: "a/b" } }) // "/user/a%2Fb", was "/user/a/b"
+  router.resolveSync("/user/John%20Doe").context.params.id // "John Doe", was "John%20Doe"
+  ```
+
+  - Paths with accents, like `/été`, match after a refresh too
+  - `createUrl` works with the `compile` function of path-to-regexp
+
+  **Breaking change**: don't encode or decode the params yourself anymore. `context.hash` is decoded too.
+
+- 74019c1: Fix what happens when `resolve` or `resolveSync` doesn't match any route. First chunk of the work started in #81.
+
+  ## breaking change
+  - `onResolve` is no longer called when no route matches, only `onError` is
+  - `resolve` no longer rejects when no route matches: check that `context` is defined instead
+  - `resolve` and `resolveSync` return a `context` typed as possibly `undefined`
+
+  **Before**
+
+  - `resolve("/unknown")` called `onError`, then rejected with `TypeError: Cannot read properties of undefined (reading 'route')`
+  - `resolve({ name: "unknown" })` and `resolveSync({ name: "unknown" })` threw a `TypeError` without calling `onError`
+  - `resolveSync("/unknown")` called `onResolve` with an undefined `context`, right after `onError`
+  - `onError` received no argument, while the README documented `(context, error)`
+
+  **After**
+
+  - Both methods return `{ response: undefined, context: undefined }`
+  - Only `onError` is called, with `{ pathname, input }`. `pathname` is undefined if the route name doesn't exist
+  - `getStaticPropsFromUrl` (low-router-preact) checks the context: it relied on the rejection to stop, and would have thrown on an unknown url
+
+- 1e65962: Fix the location given by `createBrowserHistory` after a `push`
+
+  ## breaking change
+  - `location.pathname` no longer contains the search and the hash: use `location.pathname + location.search + location.hash` to resolve the full url
+  - Pushing the current url replaces the history entry instead of adding one, the action is `REPLACE`
+
+  **Before**
+
+  - `push("/search?q=foo")` gave `pathname: "/search?q=foo"` and `search: "?q=foo"`: joining them, as low-router-preact does, gave `q = "foo?q=foo"`
+  - `push("?page=2")` gave `pathname: "?page=2"`, which doesn't match any route
+  - Clicking 3 times on the link of the current page added 3 entries to the history
+
+  **After**
+
+  - `push` gives the same location as `popstate`
+  - Clicking on the link of the current page doesn't add any entry, like a native link
+
 ## 0.10.3
 
 ### Patch Changes

@@ -1,5 +1,58 @@
 # @wbe/low-router-preact
 
+## 0.16.0
+
+### Minor Changes
+
+- 5e7e53f: Add `clearStaticPropsCache`, to call `getStaticProps` again on the next navigations
+
+  ```ts
+  await login()
+  clearStaticPropsCache()
+  ```
+
+  The current page keeps its props.
+
+## 0.15.0
+
+### Minor Changes
+
+- a4a039f: Support the query and the hash in navigations
+
+  ```tsx
+  <Link to={{ name: "blog", query: { tab: "bar" }, hash: "top" }} />
+  ```
+
+  - `Link`, `setLocation` and `prefetch` accept `query` and `hash`
+  - When only the query or the hash changes, the page gets the new `query` and `hash` without transition. It kept the old ones before
+  - The `getStaticProps` cache takes the query into account: `/search?q=b` no longer shows the data of `/search?q=a`
+  - A slow `getStaticProps` no longer replaces the page of a more recent navigation
+  - `Link` keeps its `active` class when the page gets a query or a hash, and gets it on a path with accents
+
+## 0.14.2
+
+### Patch Changes
+
+- 74019c1: Fix what happens when `resolve` or `resolveSync` doesn't match any route. First chunk of the work started in #81.
+
+  ## breaking change
+  - `onResolve` is no longer called when no route matches, only `onError` is
+  - `resolve` no longer rejects when no route matches: check that `context` is defined instead
+  - `resolve` and `resolveSync` return a `context` typed as possibly `undefined`
+
+  **Before**
+
+  - `resolve("/unknown")` called `onError`, then rejected with `TypeError: Cannot read properties of undefined (reading 'route')`
+  - `resolve({ name: "unknown" })` and `resolveSync({ name: "unknown" })` threw a `TypeError` without calling `onError`
+  - `resolveSync("/unknown")` called `onResolve` with an undefined `context`, right after `onError`
+  - `onError` received no argument, while the README documented `(context, error)`
+
+  **After**
+
+  - Both methods return `{ response: undefined, context: undefined }`
+  - Only `onError` is called, with `{ pathname, input }`. `pathname` is undefined if the route name doesn't exist
+  - `getStaticPropsFromUrl` (low-router-preact) checks the context: it relied on the rejection to stop, and would have thrown on an unknown url
+
 ## 0.14.1
 
 ### Patch Changes

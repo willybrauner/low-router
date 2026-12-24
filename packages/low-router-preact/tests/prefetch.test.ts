@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { LowRouter, Route } from "@wbe/low-router"
 import { ROUTERS } from "../src/components/Router"
 import { prefetch } from "../src/core/prefetch"
-import { requestStaticProps } from "../src/core/requestStaticProps"
+import { clearStaticPropsCache, requestStaticProps } from "../src/core/requestStaticProps"
 import { matchRootContext } from "../src/core/matchRootContext"
 
 // @wbe/debug reads localStorage, missing in jsdom without url
@@ -115,5 +115,35 @@ describe("prefetch", () => {
     await flush()
     process.off("unhandledRejection", onUnhandledRejection)
     expect(onUnhandledRejection).not.toHaveBeenCalled()
+  })
+})
+
+describe("clearStaticPropsCache", () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    setRouter()
+  })
+
+  it("should request the static props again", async () => {
+    prefetch("/work/foo")
+    await flush()
+    clearStaticPropsCache()
+    expect(ROUTERS.staticPropsCache).toEqual({})
+    prefetch("/work/foo")
+    await flush()
+    expect(getStaticProps).toHaveBeenCalledTimes(2)
+    expect(ROUTERS.staticPropsCache["/work/foo"]).toEqual({ slug: "foo" })
+  })
+
+  it("should not cache a request started before the clear", async () => {
+    getStaticProps.mockResolvedValueOnce({ slug: "old" })
+    prefetch("/work/foo")
+    clearStaticPropsCache()
+    await flush()
+    expect(ROUTERS.staticPropsCache).toEqual({})
+    prefetch("/work/foo")
+    clearStaticPropsCache()
+    prefetch("/work/foo")
+    expect(getStaticProps).toHaveBeenCalledTimes(3)
   })
 })

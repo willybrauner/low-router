@@ -7,6 +7,7 @@ import {
   ReactElement,
   createElement,
 } from "../preact-deps"
+import { ComponentChildren } from "preact"
 
 import { normalizePath, PathnameOrObject } from "@wbe/low-router"
 import { useRouter } from "../hooks/useRouter"
@@ -24,13 +25,21 @@ export interface ILinkProps extends PropsWithChildren<TAnchorWithoutHref> {
   prefetch?: boolean
   onClick?: () => void
   className?: string
-  children
+  children: ComponentChildren
 }
 
-// active if on the same path, and the same query & hash if the link has some
-// URL encodes both: the location given by the browser is encoded, the link may not be
+/**
+ * Active if on the same path, and the same query & hash if the link has some.
+ * URL encodes both: the location given by the browser is encoded, the link may not be
+ *
+ * ex
+ * isActiveUrl("/work", "/work?page=2#top")  // true
+ * isActiveUrl("/work?page=2", "/work")      // false
+ * isActiveUrl("/café", "/caf%C3%A9")        // true
+ */
 const isActiveUrl = (url: string, location: string): boolean => {
   if (!url || !location) return false
+  // "a" is a fake host: without it, URL takes the first path segment as the host
   const link = new URL(`http://a${url}`)
   const current = new URL(`http://a${location}`)
   return (

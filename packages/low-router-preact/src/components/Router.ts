@@ -214,8 +214,7 @@ function LowReactRouter(props: {
     // This step allows to avoid the rerender of parent router instances if we visit a nested route
     const prevCtx = _prevCtx.current
     const isSamePage = prevCtx?.relativePathname === context.relativePathname
-    const isSameQuery =
-      isSamePage && addQueryToUrl("", prevCtx.query) === addQueryToUrl("", context.query)
+    const isSameQuery = isSamePage && addQueryToUrl("", prevCtx.query) === addQueryToUrl("", context.query)
     if (isSameQuery && prevCtx.hash === context.hash) {
       log(id, "Same relativePathname, query & hash, return.")
       return
